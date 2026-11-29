@@ -91,7 +91,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div>
                     <label for="jenis_obat" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Bentuk / Jenis Obat <span class="text-rose-500">*</span>
+                        Jenis Obat <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" id="jenis_obat" name="jenis_obat" value="{{ old('jenis_obat', $obat->jenis_obat) }}" required
                            class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('jenis_obat') ? 'border-rose-500' : 'border-slate-300' }} text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">

@@ -42,7 +42,7 @@
 
             <!-- Filter Jenis -->
             <div>
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Jenis / Bentuk</label>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Jenis</label>
                 <select name="jenis_obat" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     <option value="">Semua Jenis</option>
                     @foreach($listJenis as $j)
@@ -87,7 +87,7 @@
                         <th class="py-3 px-4 w-12 text-center">No</th>
                         <th class="py-3 px-4">Gambar</th>
                         <th class="py-3 px-4">Kode & Nama Obat</th>
-                        <th class="py-3 px-4">Bentuk / Jenis</th>
+                        <th class="py-3 px-4">Jenis</th>
                         <th class="py-3 px-4 text-center">Stok</th>
                         <th class="py-3 px-4">Kadaluarsa</th>
                         <th class="py-3 px-4">Indikasi</th>
