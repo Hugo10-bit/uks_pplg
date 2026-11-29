@@ -28,16 +28,16 @@
         </div>
 
         <!-- Filter Range Form -->
-        <form method="GET" action="{{ route('laporan.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+        <form method="GET" action="{{ route('laporan.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Tanggal</label>
-                <input type="date" name="start_date" value="{{ $startDate }}" required
+                <input type="date" name="start_date" value="{{ $startDate }}" required onchange="this.form.submit()"
                        class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
 
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
-                <input type="date" name="end_date" value="{{ $endDate }}" required
+                <input type="date" name="end_date" value="{{ $endDate }}" required onchange="this.form.submit()"
                        class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
 
@@ -50,17 +50,6 @@
                     <option value="Dirujuk" {{ request('status') === 'Dirujuk' ? 'selected' : '' }}>Dirujuk</option>
                     <option value="Pulang" {{ request('status') === 'Pulang' ? 'selected' : '' }}>Pulang</option>
                 </select>
-            </div>
-
-            <div class="flex items-end gap-1.5">
-                <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition">
-                    <i class="fa-solid fa-filter mr-1"></i> Terapkan Filter
-                </button>
-                @if(request()->anyFilled(['start_date', 'end_date', 'status']))
-                <a href="{{ route('laporan.index') }}" class="py-1.5 px-2.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="Reset Filter">
-                    <i class="fa-solid fa-rotate-left"></i>
-                </a>
-                @endif
             </div>
         </form>
 

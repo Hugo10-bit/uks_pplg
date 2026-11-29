@@ -523,6 +523,19 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            // Auto-submit pencarian saat berhenti mengetik (debounce 500ms)
+            document.querySelectorAll('input[data-auto-search]').forEach(function (input) {
+                let timer = null;
+                input.addEventListener('input', function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(function () {
+                        if (input.form) {
+                            input.form.submit();
+                        }
+                    }, 500);
+                });
+            });
+
             document.querySelectorAll('form').forEach(function (form) {
                 const method = (form.getAttribute('method') || 'GET').toUpperCase();
                 if (method === 'GET') {

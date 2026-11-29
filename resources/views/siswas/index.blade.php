@@ -26,23 +26,24 @@
         </div>
 
         <!-- Search & Filter Form -->
-        <form method="GET" action="{{ route('siswas.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-100">
+        <form method="GET" action="{{ route('siswas.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
             <!-- Search -->
             <div class="lg:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Nama / NIS / Telepon</label>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Nama / NIS / Kelas / Jurusan</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         <i class="fa-solid fa-magnifying-glass text-xs"></i>
                     </span>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Ketik kata kunci pencarian..."
-                           class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                           data-auto-search
+                           class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
             </div>
 
             <!-- Filter Kelas -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Kelas</label>
-                <select name="kelas" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="kelas" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     <option value="">Semua Kelas</option>
                     @foreach($listKelas as $k)
                         <option value="{{ $k }}" {{ request('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
@@ -53,24 +54,12 @@
             <!-- Filter Jurusan -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Jurusan</label>
-                <select name="jurusan" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="jurusan" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     <option value="">Semua Jurusan</option>
                     @foreach($listJurusan as $j)
                         <option value="{{ $j }}" {{ request('jurusan') == $j ? 'selected' : '' }}>{{ $j }}</option>
                     @endforeach
                 </select>
-            </div>
-
-            <!-- Button Submit Filter & Reset -->
-            <div class="flex items-end gap-1.5">
-                <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition">
-                    <i class="fa-solid fa-filter mr-1"></i> Filter
-                </button>
-                @if(request()->anyFilled(['search', 'kelas', 'jurusan', 'jenis_kelamin']))
-                <a href="{{ route('siswas.index') }}" class="py-1.5 px-2.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="Reset Filter">
-                    <i class="fa-solid fa-rotate-left"></i>
-                </a>
-                @endif
             </div>
         </form>
 

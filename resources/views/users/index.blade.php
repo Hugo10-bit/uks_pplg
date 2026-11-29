@@ -20,14 +20,15 @@
         </div>
 
         <!-- Search & Filter Role -->
-        <form method="GET" action="{{ route('users.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-            <div class="lg:col-span-2">
+        <form method="GET" action="{{ route('users.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+            <div class="sm:col-span-2">
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Nama / Email Pengguna</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         <i class="fa-solid fa-magnifying-glass text-xs"></i>
                     </span>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Ketik nama atau email..."
+                           data-auto-search
                            class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
             </div>
@@ -39,17 +40,6 @@
                     <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
                     <option value="petugas" {{ request('role') === 'petugas' ? 'selected' : '' }}>Petugas UKS</option>
                 </select>
-            </div>
-
-            <div class="flex items-end gap-1.5">
-                <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition">
-                    <i class="fa-solid fa-filter mr-1"></i> Filter
-                </button>
-                @if(request()->anyFilled(['search', 'role']))
-                <a href="{{ route('users.index') }}" class="py-1.5 px-2.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="Reset Filter">
-                    <i class="fa-solid fa-rotate-left"></i>
-                </a>
-                @endif
             </div>
         </form>
 
