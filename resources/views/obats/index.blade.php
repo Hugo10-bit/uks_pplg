@@ -29,7 +29,7 @@
         <form method="GET" action="{{ route('obats.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-slate-100">
             <!-- Search -->
             <div class="lg:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Nama Obat / Kode / Khasiat</label>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cari Nama Obat / Kode / Indikasi</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                         <i class="fa-solid fa-magnifying-glass text-xs"></i>
@@ -87,7 +87,7 @@
                         <th class="py-3 px-4">Bentuk / Jenis</th>
                         <th class="py-3 px-4 text-center">Stok</th>
                         <th class="py-3 px-4">Kadaluarsa</th>
-                        <th class="py-3 px-4">Indikasi / Khasiat</th>
+                        <th class="py-3 px-4">Indikasi</th>
                         <th class="py-3 px-4 text-center">Digunakan</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>

@@ -11,7 +11,6 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">Transaksi Kunjungan & Pemberian Obat</h2>
-                <p class="text-xs text-slate-500">Tabel penghubung relasi Siswa (1:N) &harr; Kunjungan &harr; Obat (N:1)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('kunjungans.export-excel', request()->all()) }}" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs transition flex items-center gap-2 shadow-sm">
@@ -87,9 +86,9 @@
                     <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                         <th class="py-3 px-4 w-12 text-center">No</th>
                         <th class="py-3 px-4">Waktu Kunjungan</th>
-                        <th class="py-3 px-4">Siswa (1:N)</th>
-                        <th class="py-3 px-4">Keluhan & Diagnosa</th>
-                        <th class="py-3 px-4">Obat Diberikan (N:1)</th>
+                        <th class="py-3 px-4">Siswa</th>
+                        <th class="py-3 px-4">Keluhan</th>
+                        <th class="py-3 px-4">Obat Diberikan</th>
                         <th class="py-3 px-4">Tindakan</th>
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4 text-center">Cetak PDF</th>
@@ -117,9 +116,6 @@
                         </td>
                         <td class="py-3.5 px-4 max-w-xs">
                             <p class="text-slate-800 font-medium truncate" title="{{ $kunjungan->keluhan }}">{{ $kunjungan->keluhan }}</p>
-                            @if($kunjungan->diagnosa)
-                                <span class="text-[10px] text-slate-400 block truncate">Diag: {{ $kunjungan->diagnosa }}</span>
-                            @endif
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <a href="{{ route('obats.show', $kunjungan->obat_id) }}" class="font-semibold text-rose-700 hover:text-rose-800 block">

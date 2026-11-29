@@ -144,24 +144,6 @@
                 </button>
             </div>
 
-            <!-- User Info Badge -->
-            <div class="px-4 py-3.5 border-b border-slate-800/80 bg-slate-900/40">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-rose-400 text-sm shrink-0">
-                        <i class="fa-solid fa-user-doctor"></i>
-                    </div>
-                    <div class="overflow-hidden">
-                        <p class="text-xs font-semibold truncate text-white">{{ Auth::user()->name }}</p>
-                        <div class="flex items-center gap-1.5 mt-0.5">
-                            <span class="inline-block w-1.5 h-1.5 rounded-full {{ Auth::user()->role === 'admin' ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
-                            <span class="text-[11px] font-medium text-slate-400">
-                                {{ Auth::user()->role === 'admin' ? 'Administrator' : 'Petugas UKS' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Navigation Links -->
             <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
                 <div class="px-3 pb-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Menu Utama</div>
