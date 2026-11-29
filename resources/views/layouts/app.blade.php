@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — SI UKS SMK Telkom Banjarbaru</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-uks.jpg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -248,8 +249,8 @@
             <!-- Brand Header -->
             <div class="h-16 flex items-center justify-between px-5 border-b border-white/15">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 focus-visible:outline-none">
-                    <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-white shadow-sm">
-                        <i class="fa-solid fa-notes-medical text-base"></i>
+                    <div class="w-10 h-10 rounded-xl bg-white overflow-hidden flex items-center justify-center shadow-sm shrink-0">
+                        <img src="{{ asset('images/logo-uks.jpg') }}" alt="Logo SI UKS" class="w-full h-full object-cover scale-125">
                     </div>
                     <div>
                         <span class="font-bold text-sm tracking-tight block leading-tight text-white">SI UKS</span>

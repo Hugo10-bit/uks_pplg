@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — Sistem Informasi UKS</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-uks.jpg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -113,7 +114,10 @@
     <main class="w-full max-w-[390px]">
         <div class="glass-card rounded-2xl px-8 py-10">
             <!-- Header -->
-            <div class="text-center mb-8">
+            <div class="text-center mb-7">
+                <div class="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-white overflow-hidden shadow-lg shadow-black/25 flex items-center justify-center">
+                    <img src="{{ asset('images/logo-uks.jpg') }}" alt="Logo SI UKS" class="w-full h-full object-cover scale-125">
+                </div>
                 <h1 class="text-3xl font-bold tracking-tight text-white">Login</h1>
                 <p class="text-xs text-white/65 mt-1.5">Sistem Informasi UKS &bull; SMK Telkom Banjarbaru</p>
             </div>
