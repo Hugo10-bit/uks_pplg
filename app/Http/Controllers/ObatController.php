@@ -92,7 +92,7 @@ class ObatController extends Controller
             'tanggal_kadaluarsa' => ['nullable', 'date'],
             'deskripsi' => ['nullable', 'string'],
             'indikasi' => ['nullable', 'string'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ], [
             'kode_obat.required' => 'Kode obat wajib diisi.',
             'kode_obat.unique' => 'Kode obat sudah digunakan.',
@@ -100,8 +100,10 @@ class ObatController extends Controller
             'jenis_obat.required' => 'Jenis / kategori obat wajib diisi.',
             'stok.required' => 'Jumlah stok awal wajib diisi.',
             'satuan.required' => 'Satuan obat wajib diisi.',
-            'gambar.image' => 'File harus berupa gambar (JPG, PNG, atau WEBP).',
-            'gambar.max' => 'Ukuran gambar maksimal adalah 2MB.',
+            'gambar.image' => 'Hanya boleh mengunggah file foto (JPG, JPEG, PNG, WEBP). File selain foto tidak diperbolehkan.',
+            'gambar.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP. File selain foto tidak diperbolehkan.',
+            'gambar.mimetypes' => 'Hanya file foto yang diperbolehkan, tidak boleh file dokumen atau lainnya.',
+            'gambar.max' => 'Ukuran foto maksimal adalah 2 MB.',
         ]);
 
         if ($request->hasFile('gambar')) {
@@ -149,7 +151,7 @@ class ObatController extends Controller
             'tanggal_kadaluarsa' => ['nullable', 'date'],
             'deskripsi' => ['nullable', 'string'],
             'indikasi' => ['nullable', 'string'],
-            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ], [
             'kode_obat.required' => 'Kode obat wajib diisi.',
             'kode_obat.unique' => 'Kode obat sudah digunakan.',
@@ -157,8 +159,10 @@ class ObatController extends Controller
             'jenis_obat.required' => 'Jenis / kategori obat wajib diisi.',
             'stok.required' => 'Jumlah stok wajib diisi.',
             'satuan.required' => 'Satuan obat wajib diisi.',
-            'gambar.image' => 'File harus berupa gambar (JPG, PNG, atau WEBP).',
-            'gambar.max' => 'Ukuran gambar maksimal adalah 2MB.',
+            'gambar.image' => 'Hanya boleh mengunggah file foto (JPG, JPEG, PNG, WEBP). File selain foto tidak diperbolehkan.',
+            'gambar.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP. File selain foto tidak diperbolehkan.',
+            'gambar.mimetypes' => 'Hanya file foto yang diperbolehkan, tidak boleh file dokumen atau lainnya.',
+            'gambar.max' => 'Ukuran foto maksimal adalah 2 MB.',
         ]);
 
         if ($request->hasFile('gambar')) {

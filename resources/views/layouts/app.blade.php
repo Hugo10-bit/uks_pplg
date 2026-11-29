@@ -92,11 +92,71 @@
     </style>
     @stack('styles')
 </head>
-<body class="bg-[#F4F7FE] text-slate-900 font-sans antialiased" x-data="{ sidebarOpen: false, logoutModal: false }" @keydown.escape.window="logoutModal = false">
+<body class="bg-[#F4F7FE] text-slate-900 font-sans antialiased"
+      x-data="{
+          sidebarOpen: false,
+          logoutModal: false,
+          saveModal: false,
+          saveMessage: 'Apakah Anda yakin ingin menyimpan perubahan data ini? Pastikan seluruh data yang diubah sudah benar.',
+          pendingForm: null,
+          openSaveModal(form, message) {
+              this.pendingForm = form;
+              this.saveMessage = message || 'Apakah Anda yakin ingin menyimpan perubahan data ini? Pastikan seluruh data yang diubah sudah benar.';
+              this.saveModal = true;
+          },
+          submitPendingForm() {
+              if (this.pendingForm) {
+                  this.pendingForm.dataset.confirmed = 'true';
+                  this.saveModal = false;
+                  this.pendingForm.submit();
+              }
+          }
+      }"
+      @open-save-modal.window="openSaveModal($event.detail.form, $event.detail.message)"
+      @keydown.escape.window="logoutModal = false; saveModal = false">
 
-    <!-- Global Floating Toast Notifications (Login, Tambah, Ubah, Hapus, Error) -->
-    @if(session('success') || session('error') || $errors->any())
-    <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2 pointer-events-none">
+    <!-- Global Floating Toast Notifications (Session + Dynamic Client Validation) -->
+    <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2 pointer-events-none"
+         x-data="{
+             toasts: [],
+             addToast(detail) {
+                 const id = Date.now() + Math.random();
+                 this.toasts.push({
+                     id,
+                     type: detail.type || 'success',
+                     title: detail.title || (detail.type === 'error' ? 'Terjadi Kesalahan' : 'Berhasil'),
+                     message: detail.message || ''
+                 });
+                 setTimeout(() => { this.removeToast(id); }, 5500);
+             },
+             removeToast(id) {
+                 this.toasts = this.toasts.filter(t => t.id !== id);
+             }
+         }"
+         @notify.window="addToast($event.detail)">
+
+        <!-- Dynamic Client Toasts -->
+        <template x-for="toast in toasts" :key="toast.id">
+            <div role="alert"
+                 class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white shadow-lg text-slate-800 border"
+                 :class="toast.type === 'error' ? 'border-rose-200' : 'border-emerald-200'"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                     :class="toast.type === 'error' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'">
+                    <i class="fa-solid" :class="toast.type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'"></i>
+                </div>
+                <div class="flex-1 text-xs leading-relaxed">
+                    <p class="font-bold text-slate-900" x-text="toast.title"></p>
+                    <p class="text-slate-600 mt-0.5" x-text="toast.message"></p>
+                </div>
+                <button type="button" @click="removeToast(toast.id)" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup notifikasi">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+        </template>
+
         @if(session('success'))
         <div role="alert"
              class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-emerald-200 shadow-lg text-slate-800"
@@ -147,7 +207,6 @@
         </div>
         @endif
     </div>
-    @endif
 
     <div class="min-h-screen flex flex-col lg:flex-row">
         <!-- Mobile Sidebar Backdrop -->
@@ -367,6 +426,72 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Pernyataan Konfirmasi Simpan Perubahan -->
+    <div x-show="saveModal"
+         x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="save-modal-title">
+        <div @click.away="saveModal = false"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100 space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#3B63F6] mx-auto flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-floppy-disk"></i>
+            </div>
+            <div class="space-y-1.5">
+                <h3 id="save-modal-title" class="font-bold text-slate-900 text-base">Simpan Perubahan?</h3>
+                <p class="text-xs text-slate-500 leading-relaxed" x-text="saveMessage"></p>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 pt-2">
+                <button type="button"
+                        @click="saveModal = false"
+                        class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
+                    Batal
+                </button>
+                <button type="button"
+                        @click="submitPendingForm()"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-[#3B63F6] hover:bg-[#2F52D9] text-white text-xs font-semibold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Ya, Simpan</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form[data-confirm-save]').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    if (form.dataset.confirmed === 'true') {
+                        return;
+                    }
+                    e.preventDefault();
+                    if (!form.reportValidity()) {
+                        return;
+                    }
+                    window.dispatchEvent(new CustomEvent('open-save-modal', {
+                        detail: {
+                            form: form,
+                            message: form.dataset.confirmMessage
+                        }
+                    }));
+                });
+            });
+        });
+    </script>
 
     @stack('scripts')
 </body>

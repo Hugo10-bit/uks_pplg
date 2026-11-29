@@ -18,7 +18,7 @@
             </a>
         </div>
 
-        <form action="{{ route('users.update', $user) }}" method="POST" class="space-y-5">
+        <form action="{{ route('users.update', $user) }}" method="POST" class="space-y-5" data-confirm-save data-confirm-message="Apakah Anda yakin ingin menyimpan perubahan data pengguna {{ $user->name }}?">
             @csrf
             @method('PUT')
 

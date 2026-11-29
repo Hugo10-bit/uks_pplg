@@ -8,14 +8,43 @@
 
     <!-- Card Form -->
     <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm" x-data="{
+        originalPreview: '{{ $obat->gambar_url }}',
         imagePreview: '{{ $obat->gambar_url }}',
+        fileError: '',
+        fileInfo: '',
         previewFile(event) {
+            this.fileError = '';
+            this.fileInfo = '';
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (e) => { this.imagePreview = e.target.result; };
-                reader.readAsDataURL(file);
+            if (!file) {
+                this.imagePreview = this.originalPreview;
+                return;
             }
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            const maxSize = 2 * 1024 * 1024; // 2 MB
+            if (!allowedTypes.includes(file.type)) {
+                this.fileError = 'Hanya boleh mengunggah file foto (JPG, JPEG, PNG, WEBP). File dokumen tidak diperbolehkan.';
+                this.imagePreview = this.originalPreview;
+                event.target.value = '';
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: { type: 'error', title: 'Format File Ditolak', message: this.fileError }
+                }));
+                return;
+            }
+            if (file.size > maxSize) {
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+                this.fileError = `Ukuran foto terlalu besar (${sizeMb} MB). Maksimal ukuran foto adalah 2 MB.`;
+                this.imagePreview = this.originalPreview;
+                event.target.value = '';
+                window.dispatchEvent(new CustomEvent('notify', {
+                    detail: { type: 'error', title: 'Ukuran Foto Melebihi Batas', message: this.fileError }
+                }));
+                return;
+            }
+            this.fileInfo = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.imagePreview = e.target.result; };
+            reader.readAsDataURL(file);
         }
     }">
         <div class="border-b border-slate-100 pb-4 mb-6 flex items-center justify-between">
@@ -29,7 +58,7 @@
             </a>
         </div>
 
-        <form action="{{ route('obats.update', $obat) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form action="{{ route('obats.update', $obat) }}" method="POST" enctype="multipart/form-data" class="space-y-6" data-confirm-save data-confirm-message="Apakah Anda yakin ingin menyimpan perubahan data obat {{ $obat->nama_obat }}?">
             @csrf
             @method('PUT')
 
@@ -98,14 +127,14 @@
 
                 <div>
                     <label for="indikasi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Indikasi / Khasiat & Kegunaan
+                        Indikasi
                     </label>
                     <input type="text" id="indikasi" name="indikasi" value="{{ old('indikasi', $obat->indikasi) }}"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
                 </div>
             </div>
 
-            <!-- Baris 4: Deskripsi & Upload Gambar (Fitur Bonus +10) -->
+            <!-- Baris 4: Deskripsi & Upload Foto -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label for="deskripsi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -116,19 +145,28 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Ganti Foto Kemasan / Gambar Obat
+                    <label for="gambar" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Ganti Foto Obat
                     </label>
                     <div class="flex items-center gap-4">
                         <div class="w-20 h-20 rounded-xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
                             <img :src="imagePreview" class="w-full h-full object-cover">
                         </div>
                         <div class="flex-1">
-                            <input type="file" name="gambar" id="gambar" accept="image/*" @change="previewFile($event)"
-                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer">
-                            <p class="text-[11px] text-slate-400 mt-1">Pilih gambar baru jika ingin mengganti gambar saat ini.</p>
+                            <input type="file" name="gambar" id="gambar" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @change="previewFile($event)"
+                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#3B63F6] hover:file:bg-blue-100 cursor-pointer">
+                            <p class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-info text-blue-500"></i>
+                                <span>Hanya file foto (<strong>JPG, JPEG, PNG, WEBP</strong>) &bull; Maksimal <strong>2 MB</strong>.</span>
+                            </p>
+                            <template x-if="fileInfo">
+                                <p class="text-[11px] text-emerald-600 font-semibold mt-1" x-text="'Foto baru siap diunggah: ' + fileInfo"></p>
+                            </template>
+                            <template x-if="fileError">
+                                <p class="text-xs text-rose-600 font-semibold mt-1" x-text="fileError"></p>
+                            </template>
                             @error('gambar')
-                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                                <p class="text-xs text-rose-600 font-semibold mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                     </div>

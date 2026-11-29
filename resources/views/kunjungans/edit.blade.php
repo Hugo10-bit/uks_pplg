@@ -31,7 +31,7 @@
             </a>
         </div>
 
-        <form action="{{ route('kunjungans.update', $kunjungan) }}" method="POST" class="space-y-6">
+        <form action="{{ route('kunjungans.update', $kunjungan) }}" method="POST" class="space-y-6" data-confirm-save data-confirm-message="Apakah Anda yakin ingin menyimpan perubahan data kunjungan siswa {{ $kunjungan->siswa->nama ?? '' }}?">
             @csrf
             @method('PUT')
 

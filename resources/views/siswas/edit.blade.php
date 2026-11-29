@@ -19,7 +19,7 @@
             </a>
         </div>
 
-        <form action="{{ route('siswas.update', $siswa) }}" method="POST" class="space-y-6">
+        <form action="{{ route('siswas.update', $siswa) }}" method="POST" class="space-y-6" data-confirm-save data-confirm-message="Apakah Anda yakin ingin menyimpan perubahan data siswa {{ $siswa->nama }}?">
             @csrf
             @method('PUT')
 
