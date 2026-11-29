@@ -42,15 +42,53 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        @view-transition { navigation: auto; }
         html { scroll-behavior: smooth; }
         [x-cloak] { display: none !important; }
-        ::selection { background-color: #fecdd3; color: #881337; }
-        input, textarea, select { caret-color: #e11d48; }
+        ::selection { background-color: #dbeafe; color: #1e3a8a; }
+        input, textarea, select { caret-color: #3B63F6; }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f8fafc; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Smooth Menu & Page Navigation Transitions */
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .page-enter {
+            animation: pageFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            view-transition-name: page-content;
+        }
+        ::view-transition-old(page-content) {
+            animation: 180ms cubic-bezier(0.4, 0, 1, 1) both fade-out;
+        }
+        ::view-transition-new(page-content) {
+            animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both fade-in-up;
+        }
+        @keyframes fade-out {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-4px); }
+        }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter,
+            ::view-transition-old(page-content),
+            ::view-transition-new(page-content) {
+                animation: none !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -195,18 +233,6 @@
                 </a>
                 @endif
             </nav>
-
-            <!-- Bottom Logout (Triggers Warning Modal) -->
-            <div class="p-3 border-t border-white/15">
-                <button type="button"
-                        @click="logoutModal = true"
-                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-50 hover:bg-rose-500 hover:text-white transition-all duration-200 group">
-                    <div class="w-7 h-7 rounded-lg bg-white/15 group-hover:bg-rose-600 flex items-center justify-center transition-colors duration-200">
-                        <i class="fa-solid fa-right-from-bracket text-white text-xs"></i>
-                    </div>
-                    <span>Keluar Sistem</span>
-                </button>
-            </div>
         </aside>
 
         <!-- Main Wrapper -->
@@ -225,26 +251,51 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('kunjungans.create') }}" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#3B63F6] text-white hover:bg-[#2F52D9] shadow-sm shadow-blue-500/25 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Catat Kunjungan</span>
-                    </a>
-
-                    <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
-                        <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 text-[#3B63F6] font-bold flex items-center justify-center text-xs">
+                <!-- Profile Dropdown (Klik Profil untuk Logout) -->
+                <div class="relative" x-data="{ profileOpen: false }" @keydown.escape.window="profileOpen = false">
+                    <button type="button"
+                            @click="profileOpen = !profileOpen"
+                            class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-2xl hover:bg-slate-100/90 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            :aria-expanded="profileOpen">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-[#3B63F6] font-bold flex items-center justify-center text-xs shadow-sm">
                             {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                         </div>
                         <div class="hidden md:block text-left">
-                            <span class="text-xs font-semibold text-slate-800 block leading-tight">{{ Auth::user()->name }}</span>
+                            <span class="text-xs font-bold text-slate-800 block leading-tight">{{ Auth::user()->name }}</span>
                             <span class="text-[11px] text-slate-500 capitalize">{{ Auth::user()->role }}</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-0.5 transition-transform duration-200" :class="profileOpen ? 'rotate-180 text-[#3B63F6]' : ''"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div x-show="profileOpen"
+                         x-cloak
+                         @click.away="profileOpen = false"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+                         class="absolute right-0 mt-2 w-56 rounded-2xl bg-white shadow-xl border border-slate-100 py-2 z-40">
+                        <div class="px-4 py-2.5 border-b border-slate-100">
+                            <p class="text-xs font-bold text-slate-900 truncate">{{ Auth::user()->name }}</p>
+                            <p class="text-[11px] text-slate-500 capitalize mt-0.5">{{ Auth::user()->role }} UKS</p>
+                        </div>
+                        <div class="p-1.5">
+                            <button type="button"
+                                    @click="profileOpen = false; logoutModal = true"
+                                    class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors duration-150">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                                <span>Logout</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto page-enter">
                 @if($errors->any())
                 <div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
                     <div class="flex items-center gap-2 mb-1.5 font-semibold text-xs">
