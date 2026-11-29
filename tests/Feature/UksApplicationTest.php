@@ -63,6 +63,28 @@ class UksApplicationTest extends TestCase
         $response->assertSee('Atur Ulang Password');
     }
 
+    public function test_user_can_sign_up_and_redirect_to_login(): void
+    {
+        $page = $this->get(route('register'));
+        $page->assertStatus(200);
+        $page->assertSee('Sign Up');
+
+        $response = $this->post(route('register.post'), [
+            'name' => 'Petugas Baru Test',
+            'email' => 'petugas.baru@uks.sch.id',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('users', [
+            'name' => 'Petugas Baru Test',
+            'email' => 'petugas.baru@uks.sch.id',
+            'role' => 'petugas',
+        ]);
+    }
+
     public function test_authenticated_user_can_view_dashboard_with_statistics(): void
     {
         $user = User::where('role', 'admin')->first();

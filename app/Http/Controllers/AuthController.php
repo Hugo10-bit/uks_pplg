@@ -54,6 +54,49 @@ class AuthController extends Controller
     }
 
     /**
+     * Tampilkan form pendaftaran (Sign Up)
+     */
+    public function showRegisterForm()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('auth.register');
+    }
+
+    /**
+     * Proses pendaftaran akun baru (default role: petugas, password min. 8 karakter)
+     */
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100', 'unique:users,name'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama pengguna wajib diisi.',
+            'name.unique' => 'Nama pengguna sudah terdaftar, gunakan nama lain.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email sudah terdaftar.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        User::create([
+            'name' => trim($validated['name']),
+            'email' => trim($validated['email']),
+            'password' => Hash::make($validated['password']),
+            'role' => 'petugas',
+        ]);
+
+        return redirect()->route('login')
+            ->with('success', 'Pendaftaran akun berhasil! Silakan login menggunakan nama dan kata sandi Anda.');
+    }
+
+    /**
      * Tampilkan form lupa kata sandi
      */
     public function showForgotPasswordForm()

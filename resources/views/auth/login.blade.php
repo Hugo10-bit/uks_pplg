@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
+        @view-transition { navigation: auto; }
         html { scroll-behavior: smooth; }
         [x-cloak] { display: none !important; }
         ::selection { background-color: rgba(255, 255, 255, 0.25); color: #ffffff; }
@@ -166,6 +167,14 @@
                             Login
                         </button>
                     </div>
+
+                    <!-- Link ke Sign Up -->
+                    <p class="text-center text-xs text-white/75 pt-2">
+                        Belum punya akun?
+                        <a href="{{ route('register') }}" class="font-bold text-white hover:underline ml-1">
+                            Sign Up
+                        </a>
+                    </p>
                 </form>
             </div>
         </div>
