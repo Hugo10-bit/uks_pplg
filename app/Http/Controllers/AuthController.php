@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -20,32 +22,77 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses autentikasi login
+     * Proses autentikasi login menggunakan Nama atau Email (tanpa remember me)
      */
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+        $request->validate([
+            'name' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8'],
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'name.required' => 'Nama pengguna wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
         ]);
 
-        $remember = $request->boolean('remember');
+        $loginInput = trim($request->input('name'));
+        $user = User::where('name', $loginInput)
+            ->orWhere('email', $loginInput)
+            ->first();
 
-        if (Auth::attempt($credentials, $remember)) {
+        if ($user && Hash::check($request->input('password'), $user->password)) {
+            Auth::login($user, false);
             $request->session()->regenerate();
 
-            $user = Auth::user();
             return redirect()->intended(route('dashboard'))
-                ->with('success', "Selamat datang kembali, {$user->name}!");
+                ->with('success', "Login berhasil! Selamat datang, {$user->name}.");
         }
 
         return back()->withErrors([
-            'email' => 'Email atau kata sandi yang Anda masukkan salah.',
-        ])->onlyInput('email');
+            'name' => 'Nama pengguna atau kata sandi yang Anda masukkan salah.',
+        ])->with('error', 'Login gagal. Periksa kembali nama dan kata sandi Anda.')->onlyInput('name');
+    }
+
+    /**
+     * Tampilkan form lupa kata sandi
+     */
+    public function showForgotPasswordForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Proses reset kata sandi (minimal 8 karakter)
+     */
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama pengguna atau email wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        $loginInput = trim($request->input('name'));
+        $user = User::where('name', $loginInput)
+            ->orWhere('email', $loginInput)
+            ->first();
+
+        if (!$user) {
+            return back()->withErrors([
+                'name' => 'Akun dengan nama atau email tersebut tidak ditemukan.',
+            ])->onlyInput('name');
+        }
+
+        $user->update([
+            'password' => Hash::make($request->input('password')),
+        ]);
+
+        return redirect()->route('login')
+            ->with('success', 'Kata sandi berhasil diperbarui. Silakan login kembali dengan kata sandi baru.');
     }
 
     /**
@@ -58,6 +105,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Anda telah berhasil keluar dari sistem.');
+        return redirect()->route('login')
+            ->with('success', 'Logout berhasil! Anda wajib login kembali untuk mengakses sistem.');
     }
 }

@@ -18,18 +18,49 @@ class UksApplicationTest extends TestCase
 
         $loginResponse = $this->get('/login');
         $loginResponse->assertStatus(200);
-        $loginResponse->assertSee('SISTEM INFORMASI UKS');
+        $loginResponse->assertSee('Sistem Informasi UKS');
+        $loginResponse->assertSee('Forgot Password?');
     }
 
-    public function test_user_can_login_with_valid_credentials(): void
+    public function test_user_can_login_with_name_and_receives_notification(): void
     {
         $response = $this->post('/login', [
-            'email' => 'admin@uks.sch.id',
+            'name' => 'Administrator UKS',
             'password' => 'password',
         ]);
 
         $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('success');
         $this->assertAuthenticated();
+    }
+
+    public function test_login_requires_minimum_8_char_password(): void
+    {
+        $response = $this->post('/login', [
+            'name' => 'Administrator UKS',
+            'password' => 'short',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertGuest();
+    }
+
+    public function test_user_can_logout_and_receives_notification(): void
+    {
+        $user = User::where('role', 'admin')->first();
+
+        $response = $this->actingAs($user)->post(route('logout'));
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('success');
+        $this->assertGuest();
+    }
+
+    public function test_forgot_password_page_is_accessible(): void
+    {
+        $response = $this->get(route('password.request'));
+        $response->assertStatus(200);
+        $response->assertSee('Atur Ulang Password');
     }
 
     public function test_authenticated_user_can_view_dashboard_with_statistics(): void

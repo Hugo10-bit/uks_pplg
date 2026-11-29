@@ -35,14 +35,14 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', 'in:admin,petugas'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama pengguna wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.unique' => 'Email sudah terdaftar.',
             'role.required' => 'Pilih role pengguna.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
@@ -74,10 +74,13 @@ class UserController extends Controller
         ];
 
         if ($request->filled('password')) {
-            $rules['password'] = ['required', 'string', 'min:6', 'confirmed'];
+            $rules['password'] = ['required', 'string', 'min:8', 'confirmed'];
         }
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
 
         if ($request->filled('password')) {
             $validated['password'] = Hash::make($request->password);

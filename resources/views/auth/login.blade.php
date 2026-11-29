@@ -3,125 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - Sistem Informasi UKS SMK Telkom Banjarbaru</title>
-    <!-- Tailwind CSS -->
+    <title>Login — Sistem Informasi UKS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        ::selection { background-color: #fecdd3; color: #881337; }
+        input { caret-color: #e11d48; }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-slate-900 via-slate-800 to-rose-950 min-h-screen flex items-center justify-center p-4">
+<body class="bg-slate-950 min-h-screen flex items-center justify-center p-4 font-sans antialiased text-slate-900">
 
-    <div class="w-full max-w-md" x-data="{
-        fillAdmin() {
-            document.getElementById('email').value = 'admin@uks.sch.id';
-            document.getElementById('password').value = 'password';
-        },
-        fillPetugas() {
-            document.getElementById('email').value = 'petugas@uks.sch.id';
-            document.getElementById('password').value = 'password';
-        }
-    }">
-        <!-- Card Container -->
-        <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-white/20">
-            <!-- Header Brand -->
-            <div class="bg-gradient-to-r from-rose-600 to-red-600 p-8 text-center text-white relative overflow-hidden">
-                <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
-                <div class="w-16 h-16 mx-auto rounded-2xl bg-white text-rose-600 flex items-center justify-center shadow-lg text-2xl font-bold mb-3">
+    <!-- Floating Toast Notification (Logout / Reset Password / Login Error) -->
+    @if(session('success') || session('error'))
+    <div class="fixed top-5 right-5 z-50 max-w-sm w-full"
+         x-data="{ show: true }"
+         x-init="setTimeout(() => show = false, 5000)"
+         x-show="show"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
+        @if(session('success'))
+        <div role="alert" class="flex items-start gap-3 p-4 rounded-xl bg-white border border-emerald-200 shadow-lg text-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="flex-1 text-xs leading-relaxed">
+                <p class="font-bold text-slate-900">Berhasil</p>
+                <p class="text-slate-600 mt-0.5">{{ session('success') }}</p>
+            </div>
+            <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+        @endif
+
+        @if(session('error'))
+        <div role="alert" class="flex items-start gap-3 p-4 rounded-xl bg-white border border-rose-200 shadow-lg text-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <div class="flex-1 text-xs leading-relaxed">
+                <p class="font-bold text-slate-900">Perhatian</p>
+                <p class="text-slate-600 mt-0.5">{{ session('error') }}</p>
+            </div>
+            <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+        @endif
+    </div>
+    @endif
+
+    <main class="w-full max-w-[400px]">
+        <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xl shadow-black/40">
+            <!-- Header -->
+            <div class="px-8 pt-8 pb-6 border-b border-slate-100 text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl mb-4">
                     <i class="fa-solid fa-notes-medical"></i>
                 </div>
-                <h1 class="text-2xl font-extrabold tracking-tight">SISTEM INFORMASI UKS</h1>
-                <p class="text-rose-100 text-xs mt-1 font-medium">Unit Kesehatan Sekolah • SMK Telkom Banjarbaru</p>
-                <div class="mt-2 inline-block px-3 py-0.5 bg-rose-700/50 rounded-full text-[11px] font-semibold tracking-wider uppercase border border-rose-400/30">
-                    Pra PKL PPLG 2026/2027
-                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">Sistem Informasi UKS</h1>
+                <p class="text-xs text-slate-500 mt-1">SMK Telkom Banjarbaru</p>
             </div>
 
-            <!-- Login Form -->
-            <div class="p-8">
-                @if(session('success'))
-                <div class="mb-5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-2">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>{{ session('success') }}</span>
-                </div>
-                @endif
-
-                @if(session('error'))
-                <div class="mb-5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span>{{ session('error') }}</span>
-                </div>
-                @endif
-
-                <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+            <!-- Form Login: Hanya Nama, Password, Forgot Password, Button Login -->
+            <div class="p-8" x-data="{ showPassword: false }">
+                <form action="{{ route('login.post') }}" method="POST" class="space-y-5">
                     @csrf
 
+                    <!-- Nama -->
                     <div>
-                        <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email Petugas</label>
+                        <label for="name" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama</label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                                <i class="fa-solid fa-envelope text-sm"></i>
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+                                <i class="fa-regular fa-user text-sm"></i>
                             </span>
-                            <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus
-                                   class="w-full pl-9 pr-3 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-rose-500 bg-rose-50/30' : 'border-slate-300' }} text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition placeholder:text-slate-400"
-                                   placeholder="nama@uks.sch.id">
+                            <input type="text"
+                                   id="name"
+                                   name="name"
+                                   value="{{ old('name') }}"
+                                   required
+                                   autofocus
+                                   autocomplete="username"
+                                   class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-rose-500 bg-rose-50/30' : 'border-slate-300' }} text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600 transition duration-150"
+                                   placeholder="Masukkan nama pengguna">
                         </div>
-                        @error('email')
-                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                        @error('name')
+                            <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
                         @enderror
                     </div>
 
+                    <!-- Password (min 8 karakter) -->
                     <div>
-                        <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi</label>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="password" class="block text-xs font-semibold text-slate-700">Password</label>
+                            <a href="{{ route('password.request') }}" class="text-xs font-semibold text-rose-600 hover:text-rose-700 focus-visible:outline-none focus-visible:underline">
+                                Forgot Password?
+                            </a>
+                        </div>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
                                 <i class="fa-solid fa-lock text-sm"></i>
                             </span>
-                            <input type="password" id="password" name="password" required
-                                   class="w-full pl-9 pr-3 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-500' : 'border-slate-300' }} text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition placeholder:text-slate-400"
-                                   placeholder="••••••••">
+                            <input :type="showPassword ? 'text' : 'password'"
+                                   id="password"
+                                   name="password"
+                                   minlength="8"
+                                   required
+                                   autocomplete="current-password"
+                                   class="w-full pl-10 pr-10 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-rose-500 bg-rose-50/30' : 'border-slate-300' }} text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600 transition duration-150"
+                                   placeholder="Minimal 8 karakter">
+                            <button type="button"
+                                    @click="showPassword = !showPassword"
+                                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 focus:outline-none"
+                                    aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa-regular text-sm" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                            </button>
                         </div>
                         @error('password')
-                            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <div class="flex items-center justify-between text-xs">
-                        <label class="flex items-center gap-2 cursor-pointer text-slate-600">
-                            <input type="checkbox" name="remember" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
-                            <span>Ingat saya</span>
-                        </label>
-                        <span class="text-slate-400">Laravel 12 & MySQL</span>
-                    </div>
-
-                    <button type="submit" class="w-full py-2.5 px-4 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-rose-600/30 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket"></i>
-                        <span>Masuk ke Dashboard</span>
+                    <!-- Button Login -->
+                    <button type="submit"
+                            class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-semibold rounded-xl text-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
+                        Login
                     </button>
                 </form>
-
-                <!-- Quick Test Credentials Box -->
-                <div class="mt-6 pt-5 border-t border-slate-200">
-                    <p class="text-[11px] font-semibold text-slate-500 text-center uppercase tracking-wider mb-2">Akun Uji Coba Cepat (Penguji / Guru)</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" @click="fillAdmin()" class="py-2 px-3 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-medium flex items-center justify-center gap-1.5 transition">
-                            <i class="fa-solid fa-user-shield text-amber-600"></i>
-                            <span>Admin UKS</span>
-                        </button>
-                        <button type="button" @click="fillPetugas()" class="py-2 px-3 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium flex items-center justify-center gap-1.5 transition">
-                            <i class="fa-solid fa-user-nurse text-emerald-600"></i>
-                            <span>Petugas UKS</span>
-                        </button>
-                    </div>
-                    <p class="text-[10px] text-slate-400 text-center mt-2">Password default: <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-600 font-mono">password</code></p>
-                </div>
             </div>
         </div>
-
-        <p class="text-center text-slate-400 text-xs mt-6">
-            Sistem Informasi Unit Kesehatan Sekolah &copy; 2026/2027
-        </p>
-    </div>
+    </main>
 
 </body>
 </html>

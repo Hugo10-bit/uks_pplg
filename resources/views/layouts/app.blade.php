@@ -3,32 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') - SI UKS SMK Telkom Banjarbaru</title>
+    <title>@yield('title', 'Dashboard') — SI UKS SMK Telkom Banjarbaru</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
                     colors: {
                         primary: {
-                            50: '#fef2f2',
-                            100: '#fee2e2',
-                            200: '#fecaca',
-                            300: '#fca5a5',
-                            400: '#f87171',
-                            500: '#ef4444',
-                            600: '#dc2626',
-                            700: '#b91c1c',
-                            800: '#991b1b',
-                            900: '#7f1d1d',
-                        },
-                        medical: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
                         }
                     }
                 }
@@ -43,60 +43,118 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         [x-cloak] { display: none !important; }
+        ::selection { background-color: #fecdd3; color: #881337; }
+        input, textarea, select { caret-color: #e11d48; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
     @stack('styles')
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased" x-data="{ sidebarOpen: false }">
+<body class="bg-slate-50 text-slate-900 font-sans antialiased" x-data="{ sidebarOpen: false }">
+
+    <!-- Global Floating Toast Notifications (Login, Tambah, Ubah, Hapus, Error) -->
+    @if(session('success') || session('error') || $errors->any())
+    <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2 pointer-events-none">
+        @if(session('success'))
+        <div role="alert"
+             class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-emerald-200 shadow-lg text-slate-800"
+             x-data="{ show: true }"
+             x-init="setTimeout(() => show = false, 5000)"
+             x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="flex-1 text-xs leading-relaxed">
+                <p class="font-bold text-slate-900">Berhasil</p>
+                <p class="text-slate-600 mt-0.5">{{ session('success') }}</p>
+            </div>
+            <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup notifikasi">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+        @endif
+
+        @if(session('error'))
+        <div role="alert"
+             class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-rose-200 shadow-lg text-slate-800"
+             x-data="{ show: true }"
+             x-init="setTimeout(() => show = false, 6000)"
+             x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <div class="flex-1 text-xs leading-relaxed">
+                <p class="font-bold text-slate-900">Terjadi Kesalahan</p>
+                <p class="text-slate-600 mt-0.5">{{ session('error') }}</p>
+            </div>
+            <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup notifikasi">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+        @endif
+    </div>
+    @endif
 
     <div class="min-h-screen flex flex-col lg:flex-row">
         <!-- Mobile Sidebar Backdrop -->
-        <div x-show="sidebarOpen" 
-             @click="sidebarOpen = false" 
+        <div x-show="sidebarOpen"
+             @click="sidebarOpen = false"
              x-cloak
-             x-transition:enter="transition-opacity ease-linear duration-300"
+             x-transition:enter="transition-opacity ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-linear duration-300"
+             x-transition:leave="transition-opacity ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm lg:hidden">
+             class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden">
         </div>
 
-        <!-- Sidebar -->
+        <!-- Sidebar (Restrained Operate Layer) -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0">
-            
+               class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 text-slate-200 flex flex-col transition-transform duration-200 ease-out lg:static lg:translate-x-0 shrink-0 border-r border-slate-800">
+
             <!-- Brand Header -->
-            <div class="h-16 flex items-center justify-between px-5 bg-slate-950 border-b border-slate-800">
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 flex items-center justify-center text-white shadow-lg shadow-red-500/30">
-                        <i class="fa-solid fa-notes-medical text-xl"></i>
+            <div class="h-16 flex items-center justify-between px-5 border-b border-slate-800/80">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 focus-visible:outline-none">
+                    <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-notes-medical text-base"></i>
                     </div>
                     <div>
-                        <span class="font-bold text-base tracking-wide block leading-tight text-white">SI UKS</span>
-                        <span class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">SMK Telkom BJB</span>
+                        <span class="font-bold text-sm tracking-tight block leading-tight text-white">SI UKS</span>
+                        <span class="text-[11px] text-slate-400 font-medium">SMK Telkom Banjarbaru</span>
                     </div>
                 </a>
-                <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-white">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Tutup menu">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
-            <!-- User Info Badge in Sidebar -->
-            <div class="p-4 border-b border-slate-800/80 bg-slate-900/50">
+            <!-- User Info Badge -->
+            <div class="px-4 py-3.5 border-b border-slate-800/80 bg-slate-900/40">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-rose-400 font-bold">
+                    <div class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-rose-400 text-sm shrink-0">
                         <i class="fa-solid fa-user-doctor"></i>
                     </div>
                     <div class="overflow-hidden">
-                        <p class="text-sm font-semibold truncate text-white">{{ Auth::user()->name }}</p>
+                        <p class="text-xs font-semibold truncate text-white">{{ Auth::user()->name }}</p>
                         <div class="flex items-center gap-1.5 mt-0.5">
-                            <span class="inline-block w-2 h-2 rounded-full {{ Auth::user()->role === 'admin' ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
-                            <span class="text-xs uppercase font-medium tracking-wider text-slate-400">
+                            <span class="inline-block w-1.5 h-1.5 rounded-full {{ Auth::user()->role === 'admin' ? 'bg-amber-400' : 'bg-emerald-400' }}"></span>
+                            <span class="text-[11px] font-medium text-slate-400">
                                 {{ Auth::user()->role === 'admin' ? 'Administrator' : 'Petugas UKS' }}
                             </span>
                         </div>
@@ -106,67 +164,60 @@
 
             <!-- Navigation Links -->
             <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-                <div class="px-3 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Menu Utama</div>
+                <div class="px-3 pb-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Menu Utama</div>
 
-                <!-- Dashboard -->
-                <a href="{{ route('dashboard') }}" 
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
+                <a href="{{ route('dashboard') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ request()->routeIs('dashboard') ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i class="fa-solid fa-chart-pie w-4 text-center"></i>
                     <span>Dashboard</span>
                 </a>
 
-                <div class="pt-4 px-3 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Pelayanan & Master Data</div>
+                <div class="pt-4 px-3 pb-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pelayanan & Data</div>
 
-                <!-- Kunjungan (Transaksi Penghubung) -->
-                <a href="{{ route('kunjungans.index') }}" 
-                   class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('kunjungans.*') ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                <a href="{{ route('kunjungans.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ request()->routeIs('kunjungans.*') ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
                     <div class="flex items-center gap-3">
-                        <i class="fa-solid fa-clipboard-user w-5 text-center text-base"></i>
+                        <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
                         <span>Data Kunjungan</span>
                     </div>
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">Wajib</span>
                 </a>
 
-                <!-- Siswa -->
-                <a href="{{ route('siswas.index') }}" 
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('siswas.*') ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-user-graduate w-5 text-center text-base"></i>
+                <a href="{{ route('siswas.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ request()->routeIs('siswas.*') ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i class="fa-solid fa-user-graduate w-4 text-center"></i>
                     <span>Data Siswa</span>
                 </a>
 
-                <!-- Obat -->
-                <a href="{{ route('obats.index') }}" 
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('obats.*') ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-pills w-5 text-center text-base"></i>
+                <a href="{{ route('obats.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ request()->routeIs('obats.*') ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i class="fa-solid fa-pills w-4 text-center"></i>
                     <span>Data Obat & P3K</span>
                 </a>
 
-                <div class="pt-4 px-3 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Laporan & Output</div>
+                <div class="pt-4 px-3 pb-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Laporan</div>
 
-                <!-- Laporan -->
-                <a href="{{ route('laporan.index') }}" 
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('laporan.*') ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-file-invoice-medical w-5 text-center text-base"></i>
+                <a href="{{ route('laporan.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ request()->routeIs('laporan.*') ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i class="fa-solid fa-file-invoice-medical w-4 text-center"></i>
                     <span>Rekap & Laporan</span>
                 </a>
 
                 @if(Auth::user()->isAdmin())
-                <div class="pt-4 px-3 pb-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Administrasi</div>
+                <div class="pt-4 px-3 pb-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Administrasi</div>
 
-                <!-- Manajemen User -->
-                <a href="{{ route('users.index') }}" 
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('users.*') ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <i class="fa-solid fa-users-gear w-5 text-center text-base"></i>
+                <a href="{{ route('users.index') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ request()->routeIs('users.*') ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
+                    <i class="fa-solid fa-users-gear w-4 text-center"></i>
                     <span>Kelola Pengguna</span>
                 </a>
                 @endif
             </nav>
 
             <!-- Bottom Logout -->
-            <div class="p-3 border-t border-slate-800 bg-slate-950/80">
+            <div class="p-3 border-t border-slate-800/80">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-950/50 hover:text-rose-300 transition-colors">
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-950/60 hover:text-rose-300 transition-colors duration-150">
                         <i class="fa-solid fa-right-from-bracket"></i>
                         <span>Keluar Sistem</span>
                     </button>
@@ -177,13 +228,13 @@
         <!-- Main Wrapper -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Top Navbar -->
-            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-30 shadow-sm">
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-30">
                 <div class="flex items-center gap-3">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
-                        <i class="fa-solid fa-bars text-lg"></i>
+                    <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Buka menu">
+                        <i class="fa-solid fa-bars text-base"></i>
                     </button>
                     <div>
-                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
                             @yield('page_title', 'Sistem Informasi UKS')
                         </h1>
                         <p class="text-xs text-slate-500 hidden sm:block">Unit Kesehatan Sekolah SMK Telkom Banjarbaru</p>
@@ -191,63 +242,32 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <!-- Quick New Visit Button -->
-                    <a href="{{ route('kunjungans.create') }}" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition">
+                    <a href="{{ route('kunjungans.create') }}" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
                         <i class="fa-solid fa-plus"></i>
                         <span>Catat Kunjungan</span>
                     </a>
 
-                    <!-- User Pill -->
-                    <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
-                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-xs">
+                    <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                        <div class="w-8 h-8 rounded-lg bg-rose-50 border border-rose-100 text-rose-700 font-bold flex items-center justify-center text-xs">
                             {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                         </div>
                         <div class="hidden md:block text-left">
                             <span class="text-xs font-semibold text-slate-800 block leading-tight">{{ Auth::user()->name }}</span>
-                            <span class="text-[10px] text-slate-500 capitalize">{{ Auth::user()->role }}</span>
+                            <span class="text-[11px] text-slate-500 capitalize">{{ Auth::user()->role }}</span>
                         </div>
                     </div>
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-1 p-4 sm:p-6 lg:p-8">
-                <!-- Flash Messages -->
-                @if(session('success'))
-                <div class="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between shadow-sm animate-fade-in" x-data="{ show: true }" x-show="show">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-check"></i>
-                        </div>
-                        <span class="text-sm font-medium">{{ session('success') }}</span>
-                    </div>
-                    <button @click="show = false" class="text-emerald-500 hover:text-emerald-700">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                @endif
-
-                @if(session('error'))
-                <div class="mb-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between shadow-sm" x-data="{ show: true }" x-show="show">
-                    <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                        </div>
-                        <span class="text-sm font-medium">{{ session('error') }}</span>
-                    </div>
-                    <button @click="show = false" class="text-rose-500 hover:text-rose-700">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                @endif
-
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
                 @if($errors->any())
-                <div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 shadow-sm">
-                    <div class="flex items-center gap-2 mb-2 font-semibold text-sm">
+                <div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                    <div class="flex items-center gap-2 mb-1.5 font-semibold text-xs">
                         <i class="fa-solid fa-circle-exclamation text-amber-600"></i>
                         <span>Mohon periksa kembali formulir Anda:</span>
                     </div>
-                    <ul class="list-disc list-inside text-xs space-y-1 text-amber-700 pl-2">
+                    <ul class="list-disc list-inside text-xs space-y-1 text-amber-800 pl-1">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -260,7 +280,7 @@
 
             <!-- Footer -->
             <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
-                <p>&copy; 2026/2027 <strong>Sistem Informasi Unit Kesehatan Sekolah (UKS)</strong> - Ujian Pra PKL PPLG SMK Telkom Banjarbaru. Berbasis Laravel 12 & MySQL.</p>
+                <p>&copy; 2026/2027 <strong class="text-slate-700">Sistem Informasi Unit Kesehatan Sekolah (UKS)</strong> — SMK Telkom Banjarbaru.</p>
             </footer>
         </div>
     </div>

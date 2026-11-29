@@ -7,24 +7,19 @@
 <div class="space-y-6">
 
     <!-- Welcome Hero Banner -->
-    <div class="p-6 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-700 to-red-800 text-white shadow-xl shadow-rose-900/10 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-        <div class="space-y-1 z-10 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-sm mb-1">
-                <i class="fa-solid fa-sparkles"></i>
-                <span>Selamat Datang</span>
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Halo, {{ Auth::user()->name }}! 👋</h2>
-            <p class="text-rose-100 text-sm max-w-xl">
-                Sistem Informasi Pengelolaan Kunjungan Siswa dan Pemberian Obat UKS SMK Telkom Banjarbaru. Pantau dan kelola layanan kesehatan siswa secara real-time.
+    <div class="p-6 rounded-2xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-1.5">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Halo, {{ Auth::user()->name }}</h2>
+            <p class="text-slate-300 text-xs sm:text-sm max-w-xl leading-relaxed">
+                Sistem Informasi Pengelolaan Kunjungan Siswa dan Pemberian Obat UKS SMK Telkom Banjarbaru.
             </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 z-10">
-            <a href="{{ route('kunjungans.create') }}" class="px-4 py-2.5 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-bold text-sm shadow-md transition flex items-center gap-2">
-                <i class="fa-solid fa-plus-circle text-rose-600"></i>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a href="{{ route('kunjungans.create') }}" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i>
                 <span>Catat Kunjungan</span>
             </a>
-            <a href="{{ route('laporan.index') }}" class="px-4 py-2.5 rounded-xl bg-rose-800/80 hover:bg-rose-800 text-white border border-rose-500/40 font-semibold text-sm transition flex items-center gap-2">
+            <a href="{{ route('laporan.index') }}" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-semibold text-xs transition flex items-center gap-2">
                 <i class="fa-solid fa-file-pdf"></i>
                 <span>Rekap Laporan</span>
             </a>
@@ -32,70 +27,70 @@
     </div>
 
     <!-- 4 Metrik Kartu Utama -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Kunjungan Hari Ini -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kunjungan Hari Ini</p>
-                    <h3 class="text-2xl font-bold text-slate-900 mt-1">{{ $kunjunganHariIni }}</h3>
-                    <p class="text-[11px] text-emerald-600 font-medium mt-1 flex items-center gap-1">
+                    <p class="text-xs font-semibold text-slate-500">Kunjungan Hari Ini</p>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ $kunjunganHariIni }}</h3>
+                    <p class="text-[11px] text-emerald-700 font-medium mt-1 flex items-center gap-1.5 tabular-nums">
                         <i class="fa-solid fa-calendar-day"></i>
                         <span>Bulan ini: {{ $kunjunganBulanIni }} siswa</span>
                     </p>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-calendar-check"></i>
                 </div>
             </div>
         </div>
 
         <!-- Total Seluruh Kunjungan -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Kunjungan</p>
-                    <h3 class="text-2xl font-bold text-slate-900 mt-1">{{ $totalKunjungan }}</h3>
-                    <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                    <p class="text-xs font-semibold text-slate-500">Total Kunjungan</p>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ $totalKunjungan }}</h3>
+                    <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                         <i class="fa-solid fa-clipboard-list"></i>
                         <span>Riwayat tercatat</span>
                     </p>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-book-medical"></i>
                 </div>
             </div>
         </div>
 
         <!-- Total Siswa -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Data Siswa</p>
-                    <h3 class="text-2xl font-bold text-slate-900 mt-1">{{ $totalSiswa }}</h3>
-                    <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                    <p class="text-xs font-semibold text-slate-500">Data Siswa</p>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ $totalSiswa }}</h3>
+                    <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                         <i class="fa-solid fa-users"></i>
                         <span>Terdaftar aktif di sistem</span>
                     </p>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-user-graduate"></i>
                 </div>
             </div>
         </div>
 
         <!-- Total Obat & P3K -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Item Obat & P3K</p>
-                    <h3 class="text-2xl font-bold text-slate-900 mt-1">{{ $totalObat }}</h3>
-                    <p class="text-[11px] {{ $totalObatMenipis > 0 ? 'text-amber-600 font-semibold' : 'text-slate-500' }} mt-1 flex items-center gap-1">
+                    <p class="text-xs font-semibold text-slate-500">Item Obat & P3K</p>
+                    <h3 class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{{ $totalObat }}</h3>
+                    <p class="text-[11px] {{ $totalObatMenipis > 0 ? 'text-amber-700 font-semibold' : 'text-slate-500' }} mt-1 flex items-center gap-1.5 tabular-nums">
                         <i class="fa-solid fa-triangle-exclamation"></i>
                         <span>{{ $totalObatMenipis }} item stok menipis</span>
                     </p>
                 </div>
-                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-pills"></i>
                 </div>
             </div>
