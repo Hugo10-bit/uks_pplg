@@ -297,7 +297,7 @@
 
                 <a href="{{ route('laporan.index') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('laporan.*') ? 'bg-white text-[#3B63F6] shadow-md shadow-blue-900/15' : 'text-blue-50/90 hover:bg-white/15 hover:text-white' }}">
-                    <i class="fa-solid fa-file-invoice-medical w-4 text-center"></i>
+                    <i class="fa-solid fa-file-medical w-4 text-center"></i>
                     <span>Rekap & Laporan</span>
                 </a>
 
