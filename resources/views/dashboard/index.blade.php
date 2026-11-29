@@ -97,59 +97,6 @@
         </div>
     </div>
 
-    <!-- Alert Obat Menipis / Kadaluarsa Jika Ada -->
-    @if($totalObatMenipis > 0 || $obatKadaluarsa->count() > 0)
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        @if($totalObatMenipis > 0)
-        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
-            <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
-                <h4 class="font-bold text-sm text-amber-800">Perhatian: Stok Obat Menipis (<= 5)</h4>
-            </div>
-            <div class="space-y-1.5 text-xs">
-                @foreach($obatMenipis->take(3) as $om)
-                <div class="flex items-center justify-between bg-white/70 px-3 py-1.5 rounded-lg border border-amber-200/50">
-                    <span class="font-medium text-slate-800">{{ $om->nama_obat }}</span>
-                    <span class="font-bold px-2 py-0.5 rounded text-[11px] {{ $om->stok == 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700' }}">
-                        Sisa: {{ $om->stok }} {{ $om->satuan }}
-                    </span>
-                </div>
-                @endforeach
-            </div>
-            <div class="mt-2 text-right">
-                <a href="{{ route('obats.index', ['status_stok' => 'menipis']) }}" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline">
-                    Lihat semua stok menipis &rarr;
-                </a>
-            </div>
-        </div>
-        @endif
-
-        @if($obatKadaluarsa->count() > 0)
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
-            <div class="flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-calendar-xmark text-rose-600"></i>
-                <h4 class="font-bold text-sm text-rose-800">Peringatan: Obat Mendekati / Melewati Expired</h4>
-            </div>
-            <div class="space-y-1.5 text-xs">
-                @foreach($obatKadaluarsa->take(3) as $ok)
-                <div class="flex items-center justify-between bg-white/70 px-3 py-1.5 rounded-lg border border-rose-200/50">
-                    <span class="font-medium text-slate-800">{{ $ok->nama_obat }}</span>
-                    <span class="font-bold px-2 py-0.5 rounded text-[11px] {{ $ok->is_expired ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-700' }}">
-                        {{ $ok->is_expired ? 'Kadaluarsa: ' : 'Exp: ' }} {{ $ok->tanggal_kadaluarsa->format('d/m/Y') }}
-                    </span>
-                </div>
-                @endforeach
-            </div>
-            <div class="mt-2 text-right">
-                <a href="{{ route('obats.index', ['filter_kadaluarsa' => 'hampir_expired']) }}" class="text-xs font-semibold text-rose-700 hover:text-rose-900 underline">
-                    Lihat semua obat expired &rarr;
-                </a>
-            </div>
-        </div>
-        @endif
-    </div>
-    @endif
-
     <!-- Grafik Tren & Top 5 Obat -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Grafik Kunjungan 7 Hari Terakhir -->

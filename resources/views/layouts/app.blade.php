@@ -42,6 +42,7 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        html { scroll-behavior: smooth; }
         [x-cloak] { display: none !important; }
         ::selection { background-color: #fecdd3; color: #881337; }
         input, textarea, select { caret-color: #e11d48; }
@@ -199,8 +200,11 @@
             <div class="p-3 border-t border-slate-800/80">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-950/60 hover:text-rose-300 transition-colors duration-150">
-                        <i class="fa-solid fa-right-from-bracket"></i>
+                    <button type="submit"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-rose-600 hover:text-white transition-all duration-200 group">
+                        <div class="w-7 h-7 rounded-lg bg-slate-800 group-hover:bg-rose-700/60 flex items-center justify-center transition-colors duration-200">
+                            <i class="fa-solid fa-right-from-bracket text-rose-400 group-hover:text-white text-xs"></i>
+                        </div>
                         <span>Keluar Sistem</span>
                     </button>
                 </form>
