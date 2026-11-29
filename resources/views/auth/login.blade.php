@@ -50,6 +50,13 @@
             border: 1px solid rgba(255, 255, 255, 0.22);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
         }
+        @keyframes toastShrink {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        .toast-progress {
+            animation: toastShrink 6.5s linear forwards;
+        }
     </style>
 </head>
 <body class="login-bg min-h-screen flex items-center justify-center p-4 font-sans antialiased text-white">
@@ -58,26 +65,31 @@
     @if(session('success') || session('error'))
     <div class="fixed top-5 right-5 z-50 max-w-sm w-full"
          x-data="{ show: true }"
-         x-init="setTimeout(() => show = false, 5000)"
+         x-init="setTimeout(() => show = false, 6500)"
          x-show="show"
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0 translate-y-2"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-150"
+         x-transition:enter="transition ease-out duration-250"
+         x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+         x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
         @if(session('success'))
-        <div role="alert" class="flex items-start gap-3 p-4 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-emerald-400/30 shadow-xl text-white">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-circle-check"></i>
+        <div role="alert" class="rounded-2xl bg-slate-900/90 backdrop-blur-md border border-emerald-400/35 shadow-2xl text-white overflow-hidden">
+            <div class="flex items-start gap-3 p-4">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-circle-check text-base"></i>
+                </div>
+                <div class="flex-1 text-xs leading-relaxed">
+                    <p class="font-bold text-white">Berhasil!</p>
+                    <p class="text-slate-200 mt-0.5">{{ session('success') }}</p>
+                </div>
+                <button type="button" @click="show = false" class="text-slate-400 hover:text-white p-1" aria-label="Tutup notifikasi">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
             </div>
-            <div class="flex-1 text-xs leading-relaxed">
-                <p class="font-bold text-white">Berhasil</p>
-                <p class="text-slate-200 mt-0.5">{{ session('success') }}</p>
+            <div class="h-1 bg-emerald-500/20 w-full">
+                <div class="h-full bg-emerald-400 toast-progress"></div>
             </div>
-            <button type="button" @click="show = false" class="text-slate-400 hover:text-white p-1" aria-label="Tutup notifikasi">
-                <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
         </div>
         @endif
 

@@ -65,6 +65,8 @@ class UksApplicationTest extends TestCase
 
     public function test_user_can_sign_up_and_redirect_to_login(): void
     {
+        User::where('email', 'petugas.baru@uks.sch.id')->delete();
+
         $page = $this->get(route('register'));
         $page->assertStatus(200);
         $page->assertSee('Sign Up');
@@ -83,6 +85,8 @@ class UksApplicationTest extends TestCase
             'email' => 'petugas.baru@uks.sch.id',
             'role' => 'petugas',
         ]);
+
+        User::where('email', 'petugas.baru@uks.sch.id')->delete();
     }
 
     public function test_authenticated_user_can_view_dashboard_with_statistics(): void
@@ -246,5 +250,45 @@ class UksApplicationTest extends TestCase
         $responseKunjungan = $this->actingAs($user)->get(route('kunjungans.export-excel'));
         $responseKunjungan->assertStatus(200);
         $this->assertStringContainsString('text/csv', $responseKunjungan->headers->get('Content-Type'));
+    }
+
+    public function test_all_filters_work_properly(): void
+    {
+        $user = User::where('role', 'admin')->first();
+        $siswa = Siswa::first();
+        $obat = Obat::first();
+
+        // Filter Siswa (search, kelas, jurusan)
+        $this->actingAs($user)->get(route('siswas.index', [
+            'search' => $siswa->nama,
+            'kelas' => $siswa->kelas,
+            'jurusan' => $siswa->jurusan,
+        ]))->assertStatus(200)->assertSee($siswa->nama);
+
+        // Filter Obat (search, jenis_obat, status_stok)
+        $this->actingAs($user)->get(route('obats.index', [
+            'search' => $obat->nama_obat,
+            'jenis_obat' => $obat->jenis_obat,
+        ]))->assertStatus(200)->assertSee($obat->nama_obat);
+
+        // Filter Kunjungan (status & date range)
+        $this->actingAs($user)->get(route('kunjungans.index', [
+            'status' => 'Kembali ke Kelas',
+            'start_date' => now()->subMonth()->toDateString(),
+            'end_date' => now()->toDateString(),
+        ]))->assertStatus(200);
+
+        // Filter Laporan (periode + status)
+        $this->actingAs($user)->get(route('laporan.index', [
+            'start_date' => now()->startOfMonth()->toDateString(),
+            'end_date' => now()->toDateString(),
+            'status' => 'Kembali ke Kelas',
+        ]))->assertStatus(200);
+
+        // Filter Pengguna (search + role)
+        $this->actingAs($user)->get(route('users.index', [
+            'search' => $user->name,
+            'role' => 'admin',
+        ]))->assertStatus(200)->assertSee($user->name);
     }
 }

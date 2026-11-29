@@ -14,12 +14,12 @@
                 <p class="text-xs text-slate-500">Filter berdasarkan rentang tanggal dan cetak dokumen resmi rekapitulasi UKS</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('laporan.export-excel', ['start_date' => $startDate, 'end_date' => $endDate]) }}" 
+                <a href="{{ route('laporan.export-excel', ['start_date' => $startDate, 'end_date' => $endDate, 'status' => request('status')]) }}" 
                    class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs transition flex items-center gap-2 shadow-sm">
                     <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i>
                     <span>Export Excel (CSV)</span>
                 </a>
-                <a href="{{ route('laporan.export-pdf', ['start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank"
+                <a href="{{ route('laporan.export-pdf', ['start_date' => $startDate, 'end_date' => $endDate, 'status' => request('status')]) }}" target="_blank"
                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition flex items-center gap-2 shadow-sm shadow-rose-600/30">
                     <i class="fa-solid fa-file-pdf"></i>
                     <span>Export Dokumen PDF</span>
@@ -32,18 +32,18 @@
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Tanggal</label>
                 <input type="date" name="start_date" value="{{ $startDate }}" required
-                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
 
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
                 <input type="date" name="end_date" value="{{ $endDate }}" required
-                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
 
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Status Siswa</label>
-                <select name="status" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="status" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                     <option value="">Semua Status</option>
                     <option value="Kembali ke Kelas" {{ request('status') === 'Kembali ke Kelas' ? 'selected' : '' }}>Kembali ke Kelas</option>
                     <option value="Istirahat di UKS" {{ request('status') === 'Istirahat di UKS' ? 'selected' : '' }}>Istirahat di UKS</option>
@@ -54,8 +54,13 @@
 
             <div class="flex items-end gap-1.5">
                 <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition">
-                    <i class="fa-solid fa-filter mr-1"></i> Terapkan Filter Periode
+                    <i class="fa-solid fa-filter mr-1"></i> Terapkan Filter
                 </button>
+                @if(request()->anyFilled(['start_date', 'end_date', 'status']))
+                <a href="{{ route('laporan.index') }}" class="py-1.5 px-2.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="Reset Filter">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+                @endif
             </div>
         </form>
     </div>

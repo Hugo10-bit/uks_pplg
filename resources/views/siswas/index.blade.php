@@ -42,7 +42,7 @@
             <!-- Filter Kelas -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Kelas</label>
-                <select name="kelas" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="kelas" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
                     <option value="">Semua Kelas</option>
                     @foreach($listKelas as $k)
                         <option value="{{ $k }}" {{ request('kelas') == $k ? 'selected' : '' }}>{{ $k }}</option>
@@ -53,7 +53,7 @@
             <!-- Filter Jurusan -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Jurusan</label>
-                <select name="jurusan" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="jurusan" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
                     <option value="">Semua Jurusan</option>
                     @foreach($listJurusan as $j)
                         <option value="{{ $j }}" {{ request('jurusan') == $j ? 'selected' : '' }}>{{ $j }}</option>

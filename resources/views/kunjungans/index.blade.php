@@ -41,7 +41,7 @@
             <!-- Filter Status -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Kunjungan</label>
-                <select name="status" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="status" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
                     <option value="">Semua Status</option>
                     <option value="Kembali ke Kelas" {{ request('status') === 'Kembali ke Kelas' ? 'selected' : '' }}>Kembali ke Kelas</option>
                     <option value="Istirahat di UKS" {{ request('status') === 'Istirahat di UKS' ? 'selected' : '' }}>Istirahat di UKS</option>

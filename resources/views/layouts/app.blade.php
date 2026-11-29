@@ -82,6 +82,13 @@
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes toastShrink {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        .toast-progress {
+            animation: toastShrink 6.5s linear forwards;
+        }
         @media (prefers-reduced-motion: reduce) {
             .page-enter,
             ::view-transition-old(page-content),
@@ -106,9 +113,16 @@
           },
           submitPendingForm() {
               if (this.pendingForm) {
-                  this.pendingForm.dataset.confirmed = 'true';
+                  const targetForm = this.pendingForm;
+                  targetForm.dataset.confirmed = 'true';
                   this.saveModal = false;
-                  this.pendingForm.submit();
+                  window.dispatchEvent(new CustomEvent('action-delay', {
+                      detail: {
+                          form: targetForm,
+                          title: 'Menyimpan Perubahan...',
+                          message: 'Sedang memperbarui data, mohon tunggu sebentar.'
+                      }
+                  }));
               }
           }
       }"
@@ -159,26 +173,31 @@
 
         @if(session('success'))
         <div role="alert"
-             class="pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-white border border-emerald-200 shadow-lg text-slate-800"
+             class="pointer-events-auto rounded-2xl bg-white border border-emerald-200 shadow-xl text-slate-800 overflow-hidden"
              x-data="{ show: true }"
-             x-init="setTimeout(() => show = false, 5000)"
+             x-init="setTimeout(() => show = false, 6500)"
              x-show="show"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
+             x-transition:enter="transition ease-out duration-250"
+             x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             x-transition:leave="transition ease-in duration-200"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0">
-            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-circle-check"></i>
+            <div class="flex items-start gap-3 p-4">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-circle-check text-base"></i>
+                </div>
+                <div class="flex-1 text-xs leading-relaxed">
+                    <p class="font-bold text-slate-900">Berhasil!</p>
+                    <p class="text-slate-600 mt-0.5">{{ session('success') }}</p>
+                </div>
+                <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup notifikasi">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
             </div>
-            <div class="flex-1 text-xs leading-relaxed">
-                <p class="font-bold text-slate-900">Berhasil</p>
-                <p class="text-slate-600 mt-0.5">{{ session('success') }}</p>
+            <div class="h-1 bg-emerald-100 w-full">
+                <div class="h-full bg-emerald-500 toast-progress"></div>
             </div>
-            <button type="button" @click="show = false" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup notifikasi">
-                <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
         </div>
         @endif
 
@@ -471,22 +490,91 @@
         </div>
     </div>
 
+    <!-- Overlay Jeda Proses (Tambah / Simpan / Hapus / Logout) -->
+    <div x-data="{ open: false, title: 'Memproses...', message: 'Mohon tunggu sebentar.' }"
+         @action-delay.window="
+             open = true;
+             title = $event.detail.title || 'Memproses...';
+             message = $event.detail.message || 'Mohon tunggu sebentar.';
+             const form = $event.detail.form;
+             setTimeout(() => {
+                 if (form) {
+                     form.dataset.delayed = 'true';
+                     form.submit();
+                 }
+             }, 750);
+         "
+         x-show="open"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl border border-slate-100 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#3B63F6] mx-auto flex items-center justify-center text-xl">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+            </div>
+            <div>
+                <h4 class="font-bold text-slate-900 text-sm" x-text="title"></h4>
+                <p class="text-xs text-slate-500 mt-1" x-text="message"></p>
+            </div>
+        </div>
+    </div>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('form[data-confirm-save]').forEach(function (form) {
+            document.querySelectorAll('form').forEach(function (form) {
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                if (method === 'GET') {
+                    return;
+                }
+
                 form.addEventListener('submit', function (e) {
-                    if (form.dataset.confirmed === 'true') {
+                    if (form.dataset.delayed === 'true') {
                         return;
                     }
+
+                    // Jika form butuh konfirmasi simpan perubahan dan belum dikonfirmasi
+                    if (form.hasAttribute('data-confirm-save') && form.dataset.confirmed !== 'true') {
+                        e.preventDefault();
+                        if (!form.reportValidity()) {
+                            return;
+                        }
+                        window.dispatchEvent(new CustomEvent('open-save-modal', {
+                            detail: {
+                                form: form,
+                                message: form.dataset.confirmMessage
+                            }
+                        }));
+                        return;
+                    }
+
+                    // Jeda halus saat Tambah, Hapus, atau Logout
                     e.preventDefault();
                     if (!form.reportValidity()) {
                         return;
                     }
-                    window.dispatchEvent(new CustomEvent('open-save-modal', {
-                        detail: {
-                            form: form,
-                            message: form.dataset.confirmMessage
-                        }
+
+                    const methodInput = form.querySelector('input[name="_method"]');
+                    const spoofedMethod = methodInput ? methodInput.value.toUpperCase() : '';
+                    const actionUrl = form.getAttribute('action') || '';
+
+                    let title = 'Menyimpan Data...';
+                    let message = 'Sedang memproses penyimpanan data, mohon tunggu sebentar.';
+
+                    if (actionUrl.includes('logout')) {
+                        title = 'Keluar dari Akun...';
+                        message = 'Menutup sesi Anda dengan aman...';
+                    } else if (spoofedMethod === 'DELETE') {
+                        title = 'Menghapus Data...';
+                        message = 'Sedang menghapus data dari sistem...';
+                    } else if (spoofedMethod === 'PUT' || spoofedMethod === 'PATCH') {
+                        title = 'Menyimpan Perubahan...';
+                        message = 'Sedang memperbarui data, mohon tunggu sebentar.';
+                    }
+
+                    window.dispatchEvent(new CustomEvent('action-delay', {
+                        detail: { form: form, title: title, message: message }
                     }));
                 });
             });

@@ -42,7 +42,7 @@
             <!-- Filter Jenis -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Filter Jenis / Bentuk</label>
-                <select name="jenis_obat" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="jenis_obat" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
                     <option value="">Semua Jenis</option>
                     @foreach($listJenis as $j)
                         <option value="{{ $j }}" {{ request('jenis_obat') == $j ? 'selected' : '' }}>{{ $j }}</option>
@@ -53,7 +53,7 @@
             <!-- Filter Status Stok -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Ketersediaan</label>
-                <select name="status_stok" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
+                <select name="status_stok" onchange="this.form.submit()" class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none bg-white">
                     <option value="">Semua Status Stok</option>
                     <option value="tersedia" {{ request('status_stok') === 'tersedia' ? 'selected' : '' }}>Tersedia (> 5)</option>
                     <option value="menipis" {{ request('status_stok') === 'menipis' ? 'selected' : '' }}>Menipis (1 - 5)</option>

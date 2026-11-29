@@ -36,9 +36,15 @@ class LaporanController extends Controller
         $totalObatTerpakai = $kunjungans->sum('jumlah_obat');
         $uniqueSiswa = $kunjungans->pluck('siswa_id')->unique()->count();
 
-        // Top 5 Obat periode ini
-        $topObat = Kunjungan::whereDate('tanggal_kunjungan', '>=', $startDate)
-            ->whereDate('tanggal_kunjungan', '<=', $endDate)
+        // Top 5 Obat periode ini (mengikuti filter status juga)
+        $topObatQuery = Kunjungan::whereDate('tanggal_kunjungan', '>=', $startDate)
+            ->whereDate('tanggal_kunjungan', '<=', $endDate);
+
+        if ($request->filled('status')) {
+            $topObatQuery->where('status', $request->status);
+        }
+
+        $topObat = $topObatQuery
             ->select('obat_id', DB::raw('SUM(jumlah_obat) as total_qty'))
             ->groupBy('obat_id')
             ->with('obat')
@@ -65,11 +71,15 @@ class LaporanController extends Controller
         $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
         $endDate = $request->query('end_date', Carbon::today()->toDateString());
 
-        $kunjungans = Kunjungan::with(['siswa', 'obat', 'petugas'])
+        $query = Kunjungan::with(['siswa', 'obat', 'petugas'])
             ->whereDate('tanggal_kunjungan', '>=', $startDate)
-            ->whereDate('tanggal_kunjungan', '<=', $endDate)
-            ->orderBy('tanggal_kunjungan', 'asc')
-            ->get();
+            ->whereDate('tanggal_kunjungan', '<=', $endDate);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $kunjungans = $query->orderBy('tanggal_kunjungan', 'asc')->get();
 
         $totalKunjungan = $kunjungans->count();
         $totalObatTerpakai = $kunjungans->sum('jumlah_obat');
@@ -88,11 +98,15 @@ class LaporanController extends Controller
         $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
         $endDate = $request->query('end_date', Carbon::today()->toDateString());
 
-        $kunjungans = Kunjungan::with(['siswa', 'obat', 'petugas'])
+        $query = Kunjungan::with(['siswa', 'obat', 'petugas'])
             ->whereDate('tanggal_kunjungan', '>=', $startDate)
-            ->whereDate('tanggal_kunjungan', '<=', $endDate)
-            ->orderBy('tanggal_kunjungan', 'asc')
-            ->get();
+            ->whereDate('tanggal_kunjungan', '<=', $endDate);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $kunjungans = $query->orderBy('tanggal_kunjungan', 'asc')->get();
 
         $fileName = 'Laporan_UKS_' . $startDate . '_sampai_' . $endDate . '.csv';
 
