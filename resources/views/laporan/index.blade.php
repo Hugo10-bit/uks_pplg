@@ -63,6 +63,18 @@
                 @endif
             </div>
         </form>
+
+        @if(request()->anyFilled(['start_date', 'end_date', 'status']))
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-blue-900">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-[#3B63F6]"></i>
+                <span class="font-semibold">Filter periode aktif:</span>
+                <span><strong>{{ $totalKunjungan }}</strong> kunjungan ({{ $startDate }} s/d {{ $endDate }})</span>
+                @if(request('status')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Status: {{ request('status') }}</span> @endif
+            </div>
+            <a href="{{ route('laporan.index') }}" class="text-[11px] font-bold text-[#3B63F6] hover:underline">Reset Filter</a>
+        </div>
+        @endif
     </div>
 
     <!-- Summary Metrics for Period -->

@@ -23,15 +23,17 @@ class KunjunganController extends Controller
 
         // Search keluhan, diagnosa, nama siswa, nama obat
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('keluhan', 'like', "%{$search}%")
                   ->orWhere('diagnosa', 'like', "%{$search}%")
                   ->orWhere('tindakan', 'like', "%{$search}%")
+                  ->orWhere('status', 'like', "%{$search}%")
                   ->orWhereHas('siswa', function ($sq) use ($search) {
                       $sq->where('nama', 'like', "%{$search}%")
                          ->orWhere('nis', 'like', "%{$search}%")
-                         ->orWhere('kelas', 'like', "%{$search}%");
+                         ->orWhere('kelas', 'like', "%{$search}%")
+                         ->orWhere('jurusan', 'like', "%{$search}%");
                   })
                   ->orWhereHas('obat', function ($oq) use ($search) {
                       $oq->where('nama_obat', 'like', "%{$search}%")
@@ -55,12 +57,17 @@ class KunjunganController extends Controller
             $query->where('status', $request->status);
         }
 
-        // Filter Rentang Tanggal
-        if ($request->filled('start_date')) {
-            $query->whereDate('tanggal_kunjungan', '>=', $request->start_date);
+        // Filter Rentang Tanggal (otomatis urutkan jika terbalik)
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        if ($startDate && $endDate && $startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
         }
-        if ($request->filled('end_date')) {
-            $query->whereDate('tanggal_kunjungan', '<=', $request->end_date);
+        if ($startDate) {
+            $query->whereDate('tanggal_kunjungan', '>=', $startDate);
+        }
+        if ($endDate) {
+            $query->whereDate('tanggal_kunjungan', '<=', $endDate);
         }
 
         $kunjungans = $query->orderBy('tanggal_kunjungan', 'desc')

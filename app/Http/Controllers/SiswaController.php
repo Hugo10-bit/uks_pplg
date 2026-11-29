@@ -17,11 +17,15 @@ class SiswaController extends Controller
 
         // Pencarian (search)
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                   ->orWhere('nis', 'like', "%{$search}%")
-                  ->orWhere('no_telepon', 'like', "%{$search}%");
+                  ->orWhere('no_telepon', 'like', "%{$search}%")
+                  ->orWhere('kelas', 'like', "%{$search}%")
+                  ->orWhere('jurusan', 'like', "%{$search}%")
+                  ->orWhere('alergi', 'like', "%{$search}%")
+                  ->orWhere('golongan_darah', 'like', "%{$search}%");
             });
         }
 

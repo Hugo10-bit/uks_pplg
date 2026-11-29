@@ -53,20 +53,20 @@
             <!-- Filter Tanggal Mulai -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
-                <input type="date" name="start_date" value="{{ request('start_date') }}"
-                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()"
+                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
 
             <!-- Filter Tanggal Selesai -->
             <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
-                <input type="date" name="end_date" value="{{ request('end_date') }}"
-                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()"
+                       class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
             </div>
 
             <!-- Button Submit Filter & Reset -->
             <div class="flex items-end gap-1.5">
-                <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition">
+                <button type="submit" class="flex-1 py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition cursor-pointer">
                     <i class="fa-solid fa-filter mr-1"></i> Filter
                 </button>
                 @if(request()->anyFilled(['search', 'status', 'start_date', 'end_date', 'siswa_id', 'obat_id']))
@@ -76,6 +76,21 @@
                 @endif
             </div>
         </form>
+
+        @if(request()->anyFilled(['search', 'status', 'start_date', 'end_date', 'siswa_id', 'obat_id']))
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-blue-900">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-[#3B63F6]"></i>
+                <span class="font-semibold">Filter aktif:</span>
+                <span>Menampilkan <strong>{{ $kunjungans->total() }}</strong> data kunjungan</span>
+                @if(request('search')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Cari: "{{ request('search') }}"</span> @endif
+                @if(request('status')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Status: {{ request('status') }}</span> @endif
+                @if(request('start_date')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Dari: {{ request('start_date') }}</span> @endif
+                @if(request('end_date')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Sampai: {{ request('end_date') }}</span> @endif
+            </div>
+            <a href="{{ route('kunjungans.index') }}" class="text-[11px] font-bold text-[#3B63F6] hover:underline">Reset Filter</a>
+        </div>
+        @endif
     </div>
 
     <!-- Data Table Card -->

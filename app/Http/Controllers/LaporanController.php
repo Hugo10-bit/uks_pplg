@@ -20,6 +20,9 @@ class LaporanController extends Controller
     {
         $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
         $endDate = $request->query('end_date', Carbon::today()->toDateString());
+        if ($startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
 
         $query = Kunjungan::with(['siswa', 'obat', 'petugas'])
             ->whereDate('tanggal_kunjungan', '>=', $startDate)
@@ -70,6 +73,9 @@ class LaporanController extends Controller
     {
         $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
         $endDate = $request->query('end_date', Carbon::today()->toDateString());
+        if ($startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
 
         $query = Kunjungan::with(['siswa', 'obat', 'petugas'])
             ->whereDate('tanggal_kunjungan', '>=', $startDate)
@@ -97,6 +103,9 @@ class LaporanController extends Controller
     {
         $startDate = $request->query('start_date', Carbon::today()->startOfMonth()->toDateString());
         $endDate = $request->query('end_date', Carbon::today()->toDateString());
+        if ($startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
 
         $query = Kunjungan::with(['siswa', 'obat', 'petugas'])
             ->whereDate('tanggal_kunjungan', '>=', $startDate)

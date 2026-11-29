@@ -52,6 +52,19 @@
                 @endif
             </div>
         </form>
+
+        @if(request()->anyFilled(['search', 'role']))
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-blue-50/80 border border-blue-100 text-xs text-blue-900">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <i class="fa-solid fa-circle-check text-[#3B63F6]"></i>
+                <span class="font-semibold">Filter aktif:</span>
+                <span>Menampilkan <strong>{{ $users->total() }}</strong> pengguna</span>
+                @if(request('search')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Cari: "{{ request('search') }}"</span> @endif
+                @if(request('role')) <span class="px-2 py-0.5 rounded-md bg-white border border-blue-200 text-[11px]">Role: {{ ucfirst(request('role')) }}</span> @endif
+            </div>
+            <a href="{{ route('users.index') }}" class="text-[11px] font-bold text-[#3B63F6] hover:underline">Reset Filter</a>
+        </div>
+        @endif
     </div>
 
     <!-- Table Card -->

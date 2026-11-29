@@ -19,12 +19,14 @@ class ObatController extends Controller
 
         // Pencarian (search)
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('nama_obat', 'like', "%{$search}%")
                   ->orWhere('kode_obat', 'like', "%{$search}%")
                   ->orWhere('jenis_obat', 'like', "%{$search}%")
-                  ->orWhere('indikasi', 'like', "%{$search}%");
+                  ->orWhere('indikasi', 'like', "%{$search}%")
+                  ->orWhere('satuan', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
             });
         }
 
