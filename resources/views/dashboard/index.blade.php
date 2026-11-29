@@ -43,10 +43,12 @@
 
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div class="space-y-3 max-w-lg">
-                    <!-- Date & Time Pill -->
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-semibold tracking-wide">
+                    <!-- Date & Time Pill (Real-Time Live Clock) -->
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-semibold tracking-wide tabular-nums"
+                         x-data="realtimeClock()"
+                         x-init="start()">
                         <i class="fa-regular fa-calendar"></i>
-                        <span>{{ now()->translatedFormat('d M Y, H:i') }} WITA</span>
+                        <span x-text="heroDateTime">{{ now()->translatedFormat('d M Y, H:i:s') }} WITA</span>
                     </div>
 
                     <div>
@@ -326,35 +328,42 @@
             </div>
         </div>
 
-        <!-- 2. KALENDER & KUNJUNGAN TERBARU Card -->
-        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <!-- 2. KALENDER & KUNJUNGAN TERBARU Card (Real-Time) -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden"
+             x-data="realtimeClock()"
+             x-init="start()">
             <div class="bg-[#3B63F6] px-5 py-3.5 flex items-center justify-between text-white">
-                <span class="text-xs font-bold uppercase tracking-wider">Kalender UKS</span>
-                <span class="px-2.5 py-1 rounded-lg bg-white/20 text-[11px] font-semibold">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Kalender UKS</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 text-[10px] font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span class="tabular-nums" x-text="liveTime">{{ now()->format('H:i:s') }}</span>
+                    </span>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-white/20 text-[11px] font-semibold" x-text="monthYear">
                     {{ now()->translatedFormat('F Y') }}
                 </span>
             </div>
 
-            <!-- 7-Day Week Strip -->
+            <!-- 7-Day Week Strip (Real-Time) -->
             <div class="px-4 py-4 bg-[#F7F9FF] border-b border-slate-100">
                 <div class="grid grid-cols-7 gap-1 text-center">
-                    @for($d = 0; $d < 7; $d++)
-                    @php
-                        $dayDate = $startOfWeek->copy()->addDays($d);
-                        $isToday = $dayDate->isToday();
-                    @endphp
-                    <div class="py-2 rounded-2xl flex flex-col items-center justify-center transition {{ $isToday ? 'bg-[#3B63F6] text-white shadow-md shadow-blue-500/30' : 'text-slate-600' }}">
-                        <span class="text-[10px] font-semibold {{ $isToday ? 'text-blue-100' : 'text-slate-400' }}">{{ $dayNames[$d] }}</span>
-                        <span class="text-xs font-extrabold mt-1 tabular-nums">{{ $dayDate->format('d') }}</span>
-                    </div>
-                    @endfor
+                    <template x-for="day in weekDays" :key="day.key">
+                        <div class="py-2 rounded-2xl flex flex-col items-center justify-center transition"
+                             :class="day.isToday ? 'bg-[#3B63F6] text-white shadow-md shadow-blue-500/30' : 'text-slate-600'">
+                            <span class="text-[10px] font-semibold"
+                                  :class="day.isToday ? 'text-blue-100' : 'text-slate-400'"
+                                  x-text="day.name"></span>
+                            <span class="text-xs font-extrabold mt-1 tabular-nums" x-text="day.date"></span>
+                        </div>
+                    </template>
                 </div>
             </div>
 
             <!-- Timeline Riwayat Kunjungan Terbaru -->
             <div class="p-5">
                 <div class="flex items-center justify-between mb-3.5">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" x-text="fullToday + ' • Terbaru'">
                         {{ now()->translatedFormat('d F Y') }} &bull; Terbaru
                     </span>
                     <a href="{{ route('kunjungans.index') }}" class="text-[11px] font-bold text-[#3B63F6] hover:underline">
@@ -400,6 +409,59 @@
 
 @push('scripts')
 <script>
+    function realtimeClock() {
+        const dayShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const dayLong = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const monthLong = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        const pad = (n) => String(n).padStart(2, '0');
+
+        return {
+            heroDateTime: '',
+            liveTime: '',
+            monthYear: '',
+            fullToday: '',
+            weekDays: [],
+            timer: null,
+            update() {
+                const now = new Date();
+                const d = now.getDate();
+                const m = now.getMonth();
+                const y = now.getFullYear();
+                const hh = pad(now.getHours());
+                const mm = pad(now.getMinutes());
+                const ss = pad(now.getSeconds());
+
+                this.liveTime = `${hh}:${mm}:${ss}`;
+                this.heroDateTime = `${pad(d)} ${monthShort[m]} ${y}, ${hh}:${mm}:${ss} WITA`;
+                this.monthYear = `${monthLong[m]} ${y}`;
+                this.fullToday = `${dayLong[now.getDay()]}, ${d} ${monthLong[m]} ${y}`;
+
+                // Hitung minggu berjalan (Minggu s/d Sabtu)
+                const startOfWeek = new Date(now);
+                startOfWeek.setDate(now.getDate() - now.getDay());
+
+                const days = [];
+                for (let i = 0; i < 7; i++) {
+                    const cur = new Date(startOfWeek);
+                    cur.setDate(startOfWeek.getDate() + i);
+                    days.push({
+                        key: `${cur.getFullYear()}-${cur.getMonth()}-${cur.getDate()}`,
+                        name: dayShort[cur.getDay()],
+                        date: pad(cur.getDate()),
+                        isToday: cur.getDate() === d && cur.getMonth() === m && cur.getFullYear() === y
+                    });
+                }
+                this.weekDays = days;
+            },
+            start() {
+                this.update();
+                this.timer = setInterval(() => this.update(), 1000);
+            }
+        };
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         // 1. Status Kunjungan Doughnut Chart
         const donutCtx = document.getElementById('statusDonutChart').getContext('2d');
