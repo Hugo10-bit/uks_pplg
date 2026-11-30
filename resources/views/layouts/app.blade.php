@@ -124,6 +124,7 @@
           }
       }"
       @open-save-modal.window="openSaveModal($event.detail.form, $event.detail.message)"
+      @action-delay.window="logoutModal = false; saveModal = false"
       @keydown.escape.window="logoutModal = false; saveModal = false">
 
     <!-- Global Floating Toast Notifications (Session + Dynamic Client Validation) -->
@@ -458,10 +459,10 @@
                         class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
                     Batal
                 </button>
-                <form action="{{ route('logout') }}" method="POST" class="flex-1">
+                <form action="{{ route('logout') }}" method="POST" class="flex-1" @submit="logoutModal = false">
                     @csrf
                     <button type="submit"
-                            class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-md shadow-rose-600/20 transition flex items-center justify-center gap-1.5">
+                            class="w-full py-2.5 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-right-from-bracket"></i>
                         <span>Ya, Keluar</span>
                     </button>
@@ -534,8 +535,8 @@
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
          class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl border border-slate-100 space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#3B63F6] mx-auto flex items-center justify-center text-xl">
+        <div class="bg-white rounded-xl max-w-xs w-full p-6 text-center shadow-xl border border-slate-200 space-y-3">
+            <div class="w-12 h-12 rounded-xl bg-[#E6F2F8] text-[#005A8D] mx-auto flex items-center justify-center text-xl">
                 <i class="fa-solid fa-spinner fa-spin"></i>
             </div>
             <div>
