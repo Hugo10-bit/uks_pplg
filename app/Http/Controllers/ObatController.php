@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Obat;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -83,7 +84,7 @@ class ObatController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('obats', 'public');
+            $validated['gambar'] = $this->storeUploadedImage($request->file('gambar'));
         }
 
         Obat::create($validated);
@@ -127,10 +128,13 @@ class ObatController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($obat->gambar && Storage::disk('public')->exists($obat->gambar)) {
-                Storage::disk('public')->delete($obat->gambar);
+            if ($obat->gambar && ! str_starts_with($obat->gambar, 'data:image/') && Storage::disk('public')->exists($obat->gambar)) {
+                try {
+                    Storage::disk('public')->delete($obat->gambar);
+                } catch (\Throwable) {
+                }
             }
-            $validated['gambar'] = $request->file('gambar')->store('obats', 'public');
+            $validated['gambar'] = $this->storeUploadedImage($request->file('gambar'));
         }
 
         $obat->update($validated);
@@ -147,8 +151,11 @@ class ObatController extends Controller
             return back()->with('error', "Obat {$nama} tidak dapat dihapus karena sudah memiliki riwayat kunjungan. Ubah stoknya menjadi 0 jika sudah tidak dipakai.");
         }
 
-        if ($obat->gambar && Storage::disk('public')->exists($obat->gambar)) {
-            Storage::disk('public')->delete($obat->gambar);
+        if ($obat->gambar && ! str_starts_with($obat->gambar, 'data:image/') && Storage::disk('public')->exists($obat->gambar)) {
+            try {
+                Storage::disk('public')->delete($obat->gambar);
+            } catch (\Throwable) {
+            }
         }
 
         $obat->delete();
@@ -194,5 +201,18 @@ class ObatController extends Controller
 
             fclose($handle);
         }, 200, $headers);
+    }
+
+    private function storeUploadedImage(UploadedFile $file): string
+    {
+        // Pada serverless (Vercel), storage/app/public bersifat read-only sehingga fallback ke data URI.
+        $publicDir = storage_path('app/public');
+        if (! env('VERCEL') && is_dir($publicDir) && is_writable($publicDir)) {
+            return $file->store('obats', 'public');
+        }
+
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+
+        return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
     }
 }

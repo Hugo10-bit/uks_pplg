@@ -15,7 +15,7 @@ return new class extends Migration
             $table->integer('jumlah_stok')->default(0);
             $table->string('satuan', 30)->default('tablet');
             $table->date('tanggal_kadaluarsa')->nullable();
-            $table->string('gambar', 255)->nullable();
+            $table->longText('gambar')->nullable();
             $table->timestamps();
         });
     }

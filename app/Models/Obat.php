@@ -34,8 +34,14 @@ class Obat extends Model
 
     public function getGambarUrlAttribute(): string
     {
-        if ($this->gambar && Storage::disk('public')->exists($this->gambar)) {
-            return asset('storage/'.$this->gambar);
+        if ($this->gambar) {
+            if (str_starts_with($this->gambar, 'data:image/')) {
+                return $this->gambar;
+            }
+
+            if (Storage::disk('public')->exists($this->gambar)) {
+                return asset('storage/'.$this->gambar);
+            }
         }
 
         return asset('images/default-medicine.svg');
