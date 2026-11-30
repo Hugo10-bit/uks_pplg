@@ -1,0 +1,7 @@
+/vendor
+/node_modules
+/.agents
+/.codesight
+/.vscode
+/storage/*.key
+.env

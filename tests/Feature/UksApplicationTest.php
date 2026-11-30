@@ -6,7 +6,6 @@ use App\Models\Kunjungan;
 use App\Models\Obat;
 use App\Models\Siswa;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class UksApplicationTest extends TestCase
@@ -103,127 +102,104 @@ class UksApplicationTest extends TestCase
     {
         $user = User::where('role', 'admin')->first();
 
-        // 1. Create Siswa
         $storeResponse = $this->actingAs($user)->post(route('siswas.store'), [
-            'nis' => '99990001',
             'nama' => 'Test Siswa Pra PKL',
+            'kelas' => 'XI PPLG 1',
+            'jurusan' => 'PPLG',
             'jenis_kelamin' => 'Laki-laki',
-            'kelas' => 'XII PPLG 1',
-            'jurusan' => 'Pengembangan Perangkat Lunak dan Gim',
-            'tanggal_lahir' => '2008-01-01',
-            'no_telepon' => '081299998888',
-            'golongan_darah' => 'B',
-            'alergi' => 'Tidak Ada',
-            'alamat' => 'Banjarbaru Kota',
+            'no_hp' => '081299998888',
         ]);
         $storeResponse->assertRedirect(route('siswas.index'));
-        $this->assertDatabaseHas('siswas', ['nis' => '99990001', 'nama' => 'Test Siswa Pra PKL']);
+        $this->assertDatabaseHas('siswa', ['nama' => 'Test Siswa Pra PKL']);
 
-        $siswa = Siswa::where('nis', '99990001')->first();
+        $siswa = Siswa::where('nama', 'Test Siswa Pra PKL')->first();
 
-        // 2. Read Siswa
         $showResponse = $this->actingAs($user)->get(route('siswas.show', $siswa));
         $showResponse->assertStatus(200);
         $showResponse->assertSee('Test Siswa Pra PKL');
 
-        // 3. Update Siswa
         $updateResponse = $this->actingAs($user)->put(route('siswas.update', $siswa), [
-            'nis' => '99990001',
             'nama' => 'Test Siswa Updated',
+            'kelas' => 'XI PPLG 2',
+            'jurusan' => 'PPLG',
             'jenis_kelamin' => 'Laki-laki',
-            'kelas' => 'XII PPLG 1',
-            'jurusan' => 'Pengembangan Perangkat Lunak dan Gim',
+            'no_hp' => '081299998889',
         ]);
         $updateResponse->assertRedirect(route('siswas.index'));
-        $this->assertDatabaseHas('siswas', ['nama' => 'Test Siswa Updated']);
+        $this->assertDatabaseHas('siswa', ['nama' => 'Test Siswa Updated']);
 
-        // 4. Delete Siswa
         $deleteResponse = $this->actingAs($user)->delete(route('siswas.destroy', $siswa));
         $deleteResponse->assertRedirect(route('siswas.index'));
-        $this->assertDatabaseMissing('siswas', ['id' => $siswa->id]);
+        $this->assertDatabaseMissing('siswa', ['id' => $siswa->id]);
     }
 
     public function test_crud_obat(): void
     {
         $user = User::where('role', 'admin')->first();
 
-        // 1. Create Obat
         $storeResponse = $this->actingAs($user)->post(route('obats.store'), [
-            'kode_obat' => 'TEST-OBT-99',
             'nama_obat' => 'Vitamin C 500mg Test',
-            'jenis_obat' => 'Tablet Hisap',
-            'stok' => 50,
-            'satuan' => 'Tablet',
+            'kategori' => 'Vitamin',
+            'jumlah_stok' => 50,
+            'satuan' => 'tablet',
             'tanggal_kadaluarsa' => '2028-12-31',
-            'indikasi' => 'Menjaga daya tahan tubuh',
         ]);
         $storeResponse->assertRedirect(route('obats.index'));
-        $this->assertDatabaseHas('obats', ['kode_obat' => 'TEST-OBT-99']);
+        $this->assertDatabaseHas('obat', ['nama_obat' => 'Vitamin C 500mg Test']);
 
-        $obat = Obat::where('kode_obat', 'TEST-OBT-99')->first();
+        $obat = Obat::where('nama_obat', 'Vitamin C 500mg Test')->first();
 
-        // 2. Read Obat
         $showResponse = $this->actingAs($user)->get(route('obats.show', $obat));
         $showResponse->assertStatus(200);
         $showResponse->assertSee('Vitamin C 500mg Test');
 
-        // 3. Update Obat
         $updateResponse = $this->actingAs($user)->put(route('obats.update', $obat), [
-            'kode_obat' => 'TEST-OBT-99',
             'nama_obat' => 'Vitamin C 1000mg Updated',
-            'jenis_obat' => 'Tablet Hisap',
-            'stok' => 40,
-            'satuan' => 'Tablet',
+            'kategori' => 'Vitamin',
+            'jumlah_stok' => 40,
+            'satuan' => 'tablet',
+            'tanggal_kadaluarsa' => '2028-12-31',
         ]);
         $updateResponse->assertRedirect(route('obats.index'));
-        $this->assertDatabaseHas('obats', ['nama_obat' => 'Vitamin C 1000mg Updated']);
+        $this->assertDatabaseHas('obat', ['nama_obat' => 'Vitamin C 1000mg Updated']);
 
-        // 4. Delete Obat
         $deleteResponse = $this->actingAs($user)->delete(route('obats.destroy', $obat));
         $deleteResponse->assertRedirect(route('obats.index'));
-        $this->assertDatabaseMissing('obats', ['id' => $obat->id]);
+        $this->assertDatabaseMissing('obat', ['id' => $obat->id]);
     }
 
     public function test_crud_kunjungan_and_stock_deduction(): void
     {
         $user = User::where('role', 'petugas')->first();
         $siswa = Siswa::first();
-        $obat = Obat::where('stok', '>=', 10)->first();
-        $initialStock = $obat->stok;
+        $obat = Obat::where('jumlah_stok', '>=', 10)->first();
+        $initialStock = $obat->jumlah_stok;
 
-        // 1. Catat Kunjungan (Mengurangi stok)
         $storeResponse = $this->actingAs($user)->post(route('kunjungans.store'), [
             'siswa_id' => $siswa->id,
             'obat_id' => $obat->id,
             'tanggal_kunjungan' => now()->format('Y-m-d H:i:s'),
             'keluhan' => 'Demam dan meriang setelah olahraga',
-            'diagnosa' => 'Febris Akut',
-            'tindakan' => 'Kompres hangat dan minum obat',
             'jumlah_obat' => 2,
-            'keterangan_dosis' => '1 tablet tiap 8 jam',
-            'status' => 'Istirahat di UKS',
         ]);
 
         $storeResponse->assertRedirect(route('kunjungans.index'));
 
-        // Cek stok berkurang 2
         $obat->refresh();
-        $this->assertEquals($initialStock - 2, $obat->stok);
+        $this->assertEquals($initialStock - 2, $obat->jumlah_stok);
 
         $kunjungan = Kunjungan::where('keluhan', 'Demam dan meriang setelah olahraga')->first();
         $this->assertNotNull($kunjungan);
 
-        // 2. Cetak PDF Surat Resep UKS
         $pdfResponse = $this->actingAs($user)->get(route('kunjungans.cetak-pdf', $kunjungan));
         $pdfResponse->assertStatus(200);
         $this->assertEquals('application/pdf', $pdfResponse->headers->get('Content-Type'));
 
-        // 3. Delete Kunjungan (Stok harus otomatis kembali bertambah 2)
         $deleteResponse = $this->actingAs($user)->delete(route('kunjungans.destroy', $kunjungan));
         $deleteResponse->assertRedirect(route('kunjungans.index'));
 
         $obat->refresh();
-        $this->assertEquals($initialStock, $obat->stok);
+        $this->assertEquals($initialStock, $obat->jumlah_stok);
     }
 
     public function test_laporan_pdf_export(): void
@@ -258,34 +234,28 @@ class UksApplicationTest extends TestCase
         $siswa = Siswa::first();
         $obat = Obat::first();
 
-        // Filter Siswa (search, kelas, jurusan)
         $this->actingAs($user)->get(route('siswas.index', [
             'search' => $siswa->nama,
             'kelas' => $siswa->kelas,
             'jurusan' => $siswa->jurusan,
         ]))->assertStatus(200)->assertSee($siswa->nama);
 
-        // Filter Obat (search, jenis_obat, status_stok)
         $this->actingAs($user)->get(route('obats.index', [
             'search' => $obat->nama_obat,
-            'jenis_obat' => $obat->jenis_obat,
+            'kategori' => $obat->kategori,
         ]))->assertStatus(200)->assertSee($obat->nama_obat);
 
-        // Filter Kunjungan (status & date range)
         $this->actingAs($user)->get(route('kunjungans.index', [
-            'status' => 'Kembali ke Kelas',
+            'siswa_id' => $siswa->id,
             'start_date' => now()->subMonth()->toDateString(),
             'end_date' => now()->toDateString(),
         ]))->assertStatus(200);
 
-        // Filter Laporan (periode + status)
         $this->actingAs($user)->get(route('laporan.index', [
             'start_date' => now()->startOfMonth()->toDateString(),
             'end_date' => now()->toDateString(),
-            'status' => 'Kembali ke Kelas',
         ]))->assertStatus(200);
 
-        // Filter Pengguna (search + role)
         $this->actingAs($user)->get(route('users.index', [
             'search' => $user->name,
             'role' => 'admin',
