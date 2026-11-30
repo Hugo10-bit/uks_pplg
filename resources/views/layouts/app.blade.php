@@ -52,23 +52,6 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        #nav-progress {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 2.5px;
-            width: 0;
-            background: linear-gradient(90deg, #005A8D, #48A800);
-            z-index: 70;
-            opacity: 0;
-            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-            pointer-events: none;
-        }
-        #nav-progress.active {
-            opacity: 1;
-            width: 78%;
-        }
-
         @keyframes pageFadeIn {
             from {
                 opacity: 0;
@@ -146,7 +129,6 @@
       @open-save-modal.window="openSaveModal($event.detail.form, $event.detail.message)"
       @action-delay.window="logoutModal = false; saveModal = false"
       @keydown.escape.window="logoutModal = false; saveModal = false">
-    <div id="nav-progress" aria-hidden="true"></div>
 
     <!-- Global Floating Toast Notifications (Session + Dynamic Client Validation) -->
     <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2 pointer-events-none"
@@ -569,25 +551,6 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const navProgress = document.getElementById('nav-progress');
-            if (navProgress) {
-                document.querySelectorAll('a[href]').forEach(function (link) {
-                    link.addEventListener('click', function (e) {
-                        const href = link.getAttribute('href') || '';
-                        if (
-                            !href ||
-                            href.startsWith('#') ||
-                            href.startsWith('javascript:') ||
-                            link.target === '_blank' ||
-                            e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
-                        ) {
-                            return;
-                        }
-                        navProgress.classList.add('active');
-                    });
-                });
-            }
-
             // Auto-submit pencarian saat berhenti mengetik (debounce 350ms)
             document.querySelectorAll('input[data-auto-search]').forEach(function (input) {
                 let timer = null;
@@ -602,7 +565,6 @@
                     clearTimeout(timer);
                     timer = setTimeout(function () {
                         if (input.form) {
-                            if (navProgress) navProgress.classList.add('active');
                             input.form.submit();
                         }
                     }, 350);
