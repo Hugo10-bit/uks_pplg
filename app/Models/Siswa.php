@@ -10,28 +10,16 @@ class Siswa extends Model
 {
     use HasFactory;
 
-    protected $table = 'siswas';
+    protected $table = 'siswa';
 
     protected $fillable = [
-        'nis',
         'nama',
-        'jenis_kelamin',
         'kelas',
         'jurusan',
-        'tanggal_lahir',
-        'no_telepon',
-        'golongan_darah',
-        'alergi',
-        'alamat',
+        'jenis_kelamin',
+        'no_hp',
     ];
 
-    protected $casts = [
-        'tanggal_lahir' => 'date',
-    ];
-
-    /**
-     * Relasi ke model Kunjungan (1 Siswa memiliki banyak Kunjungan)
-     */
     public function kunjungans(): HasMany
     {
         return $this->hasMany(Kunjungan::class, 'siswa_id');

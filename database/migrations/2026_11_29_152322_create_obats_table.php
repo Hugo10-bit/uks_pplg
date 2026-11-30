@@ -6,31 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('obats', function (Blueprint $table) {
+        Schema::create('obat', function (Blueprint $table) {
             $table->id();
-            $table->string('kode_obat', 30)->unique();
             $table->string('nama_obat', 100);
-            $table->string('jenis_obat', 50);
-            $table->integer('stok')->default(0);
-            $table->string('satuan', 30)->default('Pcs');
+            $table->string('kategori', 50);
+            $table->integer('jumlah_stok')->default(0);
+            $table->string('satuan', 30)->default('tablet');
             $table->date('tanggal_kadaluarsa')->nullable();
-            $table->text('deskripsi')->nullable();
-            $table->text('indikasi')->nullable();
             $table->string('gambar', 255)->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('obats');
+        Schema::dropIfExists('obat');
     }
 };
