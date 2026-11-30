@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    /**
-     * Tampilkan form login
-     */
     public function showLoginForm()
     {
         if (Auth::check()) {
@@ -21,9 +18,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    /**
-     * Proses autentikasi login menggunakan Nama atau Email (tanpa remember me)
-     */
+    // Autentikasi menerima nama atau email; sesi sengaja tanpa remember me.
     public function login(Request $request)
     {
         $request->validate([
@@ -53,9 +48,6 @@ class AuthController extends Controller
         ])->with('error', 'Login gagal. Periksa kembali nama dan kata sandi Anda.')->onlyInput('name');
     }
 
-    /**
-     * Tampilkan form pendaftaran (Sign Up)
-     */
     public function showRegisterForm()
     {
         if (Auth::check()) {
@@ -65,9 +57,6 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    /**
-     * Proses pendaftaran akun baru (default role: petugas, password min. 8 karakter)
-     */
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -96,17 +85,11 @@ class AuthController extends Controller
             ->with('success', 'Pendaftaran akun berhasil! Silakan login menggunakan nama dan kata sandi Anda.');
     }
 
-    /**
-     * Tampilkan form lupa kata sandi
-     */
     public function showForgotPasswordForm()
     {
         return view('auth.forgot-password');
     }
 
-    /**
-     * Proses reset kata sandi (minimal 8 karakter)
-     */
     public function resetPassword(Request $request)
     {
         $request->validate([
@@ -124,7 +107,7 @@ class AuthController extends Controller
             ->orWhere('email', $loginInput)
             ->first();
 
-        if (!$user) {
+        if (! $user) {
             return back()->withErrors([
                 'name' => 'Akun dengan nama atau email tersebut tidak ditemukan.',
             ])->onlyInput('name');
@@ -138,9 +121,6 @@ class AuthController extends Controller
             ->with('success', 'Kata sandi berhasil diperbarui. Silakan login kembali dengan kata sandi baru.');
     }
 
-    /**
-     * Proses logout
-     */
     public function logout(Request $request)
     {
         Auth::logout();
