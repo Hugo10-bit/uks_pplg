@@ -44,7 +44,7 @@
             </div>
             <div>
                 <p class="text-slate-500">Total Pemakaian</p>
-                <p class="font-semibold text-slate-900 mt-1 tabular-nums">{{ $obat->kunjungans->count() }} kunjungan</p>
+                <p class="font-semibold text-slate-900 mt-1 tabular-nums">{{ $obat->kunjungans->count() }} pemakaian</p>
             </div>
         </div>
     </div>
