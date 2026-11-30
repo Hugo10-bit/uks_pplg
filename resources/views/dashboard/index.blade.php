@@ -173,14 +173,9 @@
         </div>
 
         <div class="bg-white rounded-xl p-5 sm:p-6 border border-slate-200">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-800">Tren Kunjungan UKS (7 Hari Terakhir)</h3>
-                    <p class="text-xs text-slate-500">Jumlah siswa yang berkunjung ke UKS per hari</p>
-                </div>
-                <span class="w-9 h-9 rounded-lg bg-[#E6F2F8] text-[#005A8D] flex items-center justify-center text-sm">
-                    <i class="fa-solid fa-chart-line"></i>
-                </span>
+            <div class="mb-4">
+                <h3 class="text-sm font-bold text-slate-800">Tren Kunjungan UKS (7 Hari Terakhir)</h3>
+                <p class="text-xs text-slate-500">Jumlah siswa yang berkunjung ke UKS per hari</p>
             </div>
             <div class="h-56 relative">
                 <canvas id="kunjunganChart"></canvas>
