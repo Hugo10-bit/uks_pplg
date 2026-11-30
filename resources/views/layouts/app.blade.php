@@ -421,8 +421,8 @@
             @yield('content')
         </main>
 
-        <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
-            <p>&copy; 2026/2027 <strong class="text-[#005A8D]">Sigap</strong><strong class="text-[#48A800]">UKS</strong> — Unit Kesehatan Sekolah.</p>
+        <footer class="bg-white border-t border-slate-200 py-3.5 px-6 text-center text-xs text-slate-500">
+            <p>&copy; {{ date('Y') }} <span class="font-semibold text-[#005A8D]">Sigap</span><span class="font-semibold text-[#48A800]">UKS</span> &middot; Layanan Kesehatan Sekolah</p>
         </footer>
     </div>
 
