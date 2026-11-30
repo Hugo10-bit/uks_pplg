@@ -32,9 +32,16 @@
                     <input type="text"
                            name="search"
                            value="{{ request('search') }}"
+                           data-auto-search
                            placeholder="Cari nama obat, kategori, atau satuan..."
-                           class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15"
-                           oninput="clearTimeout(window._oTimer); window._oTimer = setTimeout(() => this.form.submit(), 450)">
+                           class="w-full pl-9 pr-8 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#005A8D] focus:ring-2 focus:ring-[#005A8D]/15">
+                    @if(request('search'))
+                    <a href="{{ route('obats.index', request()->except('search')) }}"
+                       class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                       title="Hapus pencarian">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </a>
+                    @endif
                 </div>
             </div>
             <div class="md:col-span-2">
@@ -96,6 +103,7 @@
                         <td class="py-3 px-4">
                             <div class="flex items-center gap-3">
                                 <img src="{{ $obat->gambar_url }}" alt="{{ $obat->nama_obat }}"
+                                     loading="lazy" decoding="async"
                                      class="w-9 h-9 rounded-lg object-cover border border-slate-200 bg-slate-50 shrink-0">
                                 <span class="font-semibold text-slate-900">{{ $obat->nama_obat }}</span>
                             </div>
@@ -142,8 +150,28 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="py-10 text-center text-xs text-slate-400">
-                            Belum ada data obat yang sesuai.
+                        <td colspan="8" class="py-12 text-center">
+                            <div class="inline-flex flex-col items-center gap-2">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                                </div>
+                                @if(request()->anyFilled(['search', 'kategori', 'status_stok', 'filter_kadaluarsa']))
+                                    <p class="text-sm font-semibold text-slate-700">Data tidak ditemukan</p>
+                                    <p class="text-xs text-slate-500">
+                                        @if(request('search'))
+                                            Data obat untuk pencarian <strong>"{{ request('search') }}"</strong> tidak ada.
+                                        @else
+                                            Data obat dengan filter yang dipilih tidak ada.
+                                        @endif
+                                    </p>
+                                    <a href="{{ route('obats.index') }}" class="mt-1 px-3.5 py-1.5 rounded-lg bg-[#005A8D] hover:bg-[#004670] text-white text-xs font-semibold transition-colors">
+                                        Reset Pencarian
+                                    </a>
+                                @else
+                                    <p class="text-sm font-semibold text-slate-700">Belum ada data obat</p>
+                                    <p class="text-xs text-slate-500">Tambahkan data obat & P3K terlebih dahulu.</p>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @endforelse

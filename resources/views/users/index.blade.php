@@ -72,7 +72,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs">
-                    @foreach($users as $index => $u)
+                    @forelse($users as $index => $u)
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-4 text-center font-mono text-slate-500">{{ $index + 1 }}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
@@ -141,7 +141,32 @@
                             </div>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr>
+                        <td colspan="6" class="py-12 text-center">
+                            <div class="inline-flex flex-col items-center gap-2">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                                </div>
+                                @if(request()->anyFilled(['search', 'role']))
+                                    <p class="text-sm font-semibold text-slate-700">Data tidak ditemukan</p>
+                                    <p class="text-xs text-slate-500">
+                                        @if(request('search'))
+                                            Data pengguna untuk pencarian <strong>"{{ request('search') }}"</strong> tidak ada.
+                                        @else
+                                            Data pengguna dengan filter yang dipilih tidak ada.
+                                        @endif
+                                    </p>
+                                    <a href="{{ route('users.index') }}" class="mt-1 px-3.5 py-1.5 rounded-lg bg-[#005A8D] hover:bg-[#004670] text-white text-xs font-semibold transition-colors">
+                                        Reset Pencarian
+                                    </a>
+                                @else
+                                    <p class="text-sm font-semibold text-slate-700">Belum ada data pengguna</p>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

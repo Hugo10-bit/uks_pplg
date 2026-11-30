@@ -37,10 +37,12 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @view-transition { navigation: auto; }
-        html { scroll-behavior: smooth; }
+        html {
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
         [x-cloak] { display: none !important; }
         ::selection { background-color: #e6f2f8; color: #005A8D; }
         input, textarea, select { caret-color: #005A8D; }
@@ -50,11 +52,27 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Smooth Menu & Page Navigation Transitions */
+        #nav-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2.5px;
+            width: 0;
+            background: linear-gradient(90deg, #005A8D, #48A800);
+            z-index: 70;
+            opacity: 0;
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            pointer-events: none;
+        }
+        #nav-progress.active {
+            opacity: 1;
+            width: 78%;
+        }
+
         @keyframes pageFadeIn {
             from {
                 opacity: 0;
-                transform: translateY(8px);
+                transform: translateY(6px);
             }
             to {
                 opacity: 1;
@@ -62,21 +80,22 @@
             }
         }
         .page-enter {
-            animation: pageFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: pageFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
             view-transition-name: page-content;
+            will-change: opacity, transform;
         }
         ::view-transition-old(page-content) {
-            animation: 180ms cubic-bezier(0.4, 0, 1, 1) both fade-out;
+            animation: 150ms cubic-bezier(0.4, 0, 1, 1) both fade-out;
         }
         ::view-transition-new(page-content) {
-            animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both fade-in-up;
+            animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both fade-in-up;
         }
         @keyframes fade-out {
             from { opacity: 1; transform: translateY(0); }
             to { opacity: 0; transform: translateY(-4px); }
         }
         @keyframes fade-in-up {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         @keyframes toastShrink {
@@ -87,6 +106,7 @@
             animation: toastShrink 6.5s linear forwards;
         }
         @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
             .page-enter,
             ::view-transition-old(page-content),
             ::view-transition-new(page-content) {
@@ -126,6 +146,7 @@
       @open-save-modal.window="openSaveModal($event.detail.form, $event.detail.message)"
       @action-delay.window="logoutModal = false; saveModal = false"
       @keydown.escape.window="logoutModal = false; saveModal = false">
+    <div id="nav-progress" aria-hidden="true"></div>
 
     <!-- Global Floating Toast Notifications (Session + Dynamic Client Validation) -->
     <div class="fixed top-4 right-4 z-50 max-w-sm w-full space-y-2 pointer-events-none"
@@ -548,16 +569,43 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Auto-submit pencarian saat berhenti mengetik (debounce 500ms)
+            const navProgress = document.getElementById('nav-progress');
+            if (navProgress) {
+                document.querySelectorAll('a[href]').forEach(function (link) {
+                    link.addEventListener('click', function (e) {
+                        const href = link.getAttribute('href') || '';
+                        if (
+                            !href ||
+                            href.startsWith('#') ||
+                            href.startsWith('javascript:') ||
+                            link.target === '_blank' ||
+                            e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+                        ) {
+                            return;
+                        }
+                        navProgress.classList.add('active');
+                    });
+                });
+            }
+
+            // Auto-submit pencarian saat berhenti mengetik (debounce 350ms)
             document.querySelectorAll('input[data-auto-search]').forEach(function (input) {
                 let timer = null;
+
+                if (input.value && input.value.trim() !== '') {
+                    const len = input.value.length;
+                    input.focus();
+                    try { input.setSelectionRange(len, len); } catch (_) {}
+                }
+
                 input.addEventListener('input', function () {
                     clearTimeout(timer);
                     timer = setTimeout(function () {
                         if (input.form) {
+                            if (navProgress) navProgress.classList.add('active');
                             input.form.submit();
                         }
-                    }, 500);
+                    }, 350);
                 });
             });
 
