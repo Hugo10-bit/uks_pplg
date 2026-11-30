@@ -64,13 +64,16 @@
                     @endforeach
                 </select>
             </div>
-            <div class="md:col-span-2">
-                <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()"
-                       class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#2563EB]">
-            </div>
-            <div class="md:col-span-2">
-                <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()"
-                       class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#2563EB]">
+            <div class="md:col-span-4">
+                <div class="flex items-center rounded-lg border border-slate-200 bg-white focus-within:border-[#005A8D] focus-within:ring-2 focus-within:ring-[#005A8D]/15 overflow-hidden">
+                    <input type="date" name="start_date" value="{{ request('start_date') }}" onchange="this.form.submit()"
+                           aria-label="Tanggal Mulai"
+                           class="w-full px-2.5 py-2 text-xs text-slate-700 bg-transparent focus:outline-none">
+                    <span class="px-1.5 text-[11px] font-medium text-slate-400 select-none shrink-0">s/d</span>
+                    <input type="date" name="end_date" value="{{ request('end_date') }}" onchange="this.form.submit()"
+                           aria-label="Tanggal Akhir"
+                           class="w-full px-2.5 py-2 text-xs text-slate-700 bg-transparent focus:outline-none">
+                </div>
             </div>
             <div class="md:col-span-1 flex items-center justify-end">
                 @if(request()->hasAny(['search', 'siswa_id', 'obat_id', 'start_date', 'end_date']))
