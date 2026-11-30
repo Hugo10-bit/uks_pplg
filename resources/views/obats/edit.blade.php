@@ -1,190 +1,87 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah Obat - ' . $obat->nama_obat)
-@section('page_title', 'Ubah Data Obat')
+@section('title', 'Ubah Obat')
+@section('page_title', 'Ubah Data Obat & P3K')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6">
-
-    <!-- Card Form -->
-    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm" x-data="{
-        originalPreview: '{{ $obat->gambar_url }}',
-        imagePreview: '{{ $obat->gambar_url }}',
-        fileError: '',
-        fileInfo: '',
-        previewFile(event) {
-            this.fileError = '';
-            this.fileInfo = '';
-            const file = event.target.files[0];
-            if (!file) {
-                this.imagePreview = this.originalPreview;
-                return;
-            }
-            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-            const maxSize = 2 * 1024 * 1024; // 2 MB
-            if (!allowedTypes.includes(file.type)) {
-                this.fileError = 'Hanya boleh mengunggah file foto (JPG, JPEG, PNG, WEBP). File dokumen tidak diperbolehkan.';
-                this.imagePreview = this.originalPreview;
-                event.target.value = '';
-                window.dispatchEvent(new CustomEvent('notify', {
-                    detail: { type: 'error', title: 'Format File Ditolak', message: this.fileError }
-                }));
-                return;
-            }
-            if (file.size > maxSize) {
-                const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-                this.fileError = `Ukuran foto terlalu besar (${sizeMb} MB). Maksimal ukuran foto adalah 2 MB.`;
-                this.imagePreview = this.originalPreview;
-                event.target.value = '';
-                window.dispatchEvent(new CustomEvent('notify', {
-                    detail: { type: 'error', title: 'Ukuran Foto Melebihi Batas', message: this.fileError }
-                }));
-                return;
-            }
-            this.fileInfo = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
-            const reader = new FileReader();
-            reader.onload = (e) => { this.imagePreview = e.target.result; };
-            reader.readAsDataURL(file);
-        }
-    }">
-        <div class="border-b border-slate-100 pb-4 mb-6 flex items-center justify-between">
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
-                <h2 class="text-lg font-bold text-slate-900">Perbarui Obat: {{ $obat->nama_obat }}</h2>
-                <p class="text-xs text-slate-500">Edit stok, tanggal kadaluarsa, atau ganti foto obat</p>
+                <h2 class="text-sm font-bold text-slate-900">Edit Data Obat</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Perbarui stok atau informasi {{ $obat->nama_obat }}.</p>
             </div>
-            <a href="{{ route('obats.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Kembali</span>
+            <a href="{{ route('obats.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
+                Kembali
             </a>
         </div>
 
-        <form action="{{ route('obats.update', $obat) }}" method="POST" enctype="multipart/form-data" class="space-y-6" data-confirm-save data-confirm-message="Apakah Anda yakin ingin menyimpan perubahan data obat {{ $obat->nama_obat }}?">
+        <form action="{{ route('obats.update', $obat) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
             @csrf
             @method('PUT')
 
-            <!-- Baris 1: Kode Obat & Nama Obat -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="kode_obat" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Kode Obat <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" id="kode_obat" name="kode_obat" value="{{ old('kode_obat', $obat->kode_obat) }}" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('kode_obat') ? 'border-rose-500 bg-rose-50/20' : 'border-slate-300' }} text-sm font-mono focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                    @error('kode_obat')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="md:col-span-2">
-                    <label for="nama_obat" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Nama Obat / Alat Medis <span class="text-rose-500">*</span>
-                    </label>
+                    <label for="nama_obat" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Obat / Perlengkapan <span class="text-rose-600">*</span></label>
                     <input type="text" id="nama_obat" name="nama_obat" value="{{ old('nama_obat', $obat->nama_obat) }}" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('nama_obat') ? 'border-rose-500 bg-rose-50/20' : 'border-slate-300' }} text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                    @error('nama_obat')
-                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-                    @enderror
+                           class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15">
+                    @error('nama_obat') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="kategori" class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori <span class="text-rose-600">*</span></label>
+                    <input type="text" id="kategori" name="kategori" value="{{ old('kategori', $obat->kategori) }}" required
+                           class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15">
+                    @error('kategori') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
-            <!-- Baris 2: Jenis Obat, Stok, Satuan -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label for="jenis_obat" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Jenis Obat <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" id="jenis_obat" name="jenis_obat" value="{{ old('jenis_obat', $obat->jenis_obat) }}" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('jenis_obat') ? 'border-rose-500' : 'border-slate-300' }} text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                    <label for="jumlah_stok" class="block text-xs font-semibold text-slate-700 mb-1.5">Jumlah Stok <span class="text-rose-600">*</span></label>
+                    <input type="number" id="jumlah_stok" name="jumlah_stok" value="{{ old('jumlah_stok', $obat->jumlah_stok) }}" min="0" required
+                           class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15">
+                    @error('jumlah_stok') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label for="stok" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Jumlah Stok Tersedia <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" id="stok" name="stok" value="{{ old('stok', $obat->stok) }}" min="0" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('stok') ? 'border-rose-500' : 'border-slate-300' }} text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="satuan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Satuan <span class="text-rose-500">*</span>
-                    </label>
+                    <label for="satuan" class="block text-xs font-semibold text-slate-700 mb-1.5">Satuan <span class="text-rose-600">*</span></label>
                     <input type="text" id="satuan" name="satuan" value="{{ old('satuan', $obat->satuan) }}" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('satuan') ? 'border-rose-500' : 'border-slate-300' }} text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                           class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15">
+                    @error('satuan') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
-            </div>
 
-            <!-- Baris 3: Tanggal Kadaluarsa & Indikasi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label for="tanggal_kadaluarsa" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Tanggal Kadaluarsa (Expired Date)
-                    </label>
-                    <input type="date" id="tanggal_kadaluarsa" name="tanggal_kadaluarsa" 
+                    <label for="tanggal_kadaluarsa" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Kadaluarsa</label>
+                    <input type="date" id="tanggal_kadaluarsa" name="tanggal_kadaluarsa"
                            value="{{ old('tanggal_kadaluarsa', $obat->tanggal_kadaluarsa ? $obat->tanggal_kadaluarsa->format('Y-m-d') : '') }}"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="indikasi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Indikasi
-                    </label>
-                    <input type="text" id="indikasi" name="indikasi" value="{{ old('indikasi', $obat->indikasi) }}"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                           class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/15">
+                    @error('tanggal_kadaluarsa') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
-            <!-- Baris 4: Deskripsi & Upload Foto -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                    <label for="deskripsi" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Deskripsi & Aturan Pakai
-                    </label>
-                    <textarea id="deskripsi" name="deskripsi" rows="3"
-                              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">{{ old('deskripsi', $obat->deskripsi) }}</textarea>
+            <div>
+                <label for="gambar" class="block text-xs font-semibold text-slate-700 mb-1.5">Ganti Foto Obat (Opsional, maks. 2 MB)</label>
+                <div class="flex items-center gap-4">
+                    <img src="{{ $obat->gambar_url }}" alt="{{ $obat->nama_obat }}"
+                         class="w-12 h-12 rounded-lg object-cover border border-slate-200 bg-slate-50 shrink-0">
+                    <input type="file" id="gambar" name="gambar" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold hover:file:bg-slate-200">
                 </div>
-
-                <div>
-                    <label for="gambar" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Ganti Foto Obat
-                    </label>
-                    <div class="flex items-center gap-4">
-                        <div class="w-20 h-20 rounded-xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-                            <img :src="imagePreview" class="w-full h-full object-cover">
-                        </div>
-                        <div class="flex-1">
-                            <input type="file" name="gambar" id="gambar" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @change="previewFile($event)"
-                                   class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#3B63F6] hover:file:bg-blue-100 cursor-pointer">
-                            <p class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
-                                <i class="fa-solid fa-circle-info text-blue-500"></i>
-                                <span>Hanya file foto (<strong>JPG, JPEG, PNG, WEBP</strong>) &bull; Maksimal <strong>2 MB</strong>.</span>
-                            </p>
-                            <template x-if="fileInfo">
-                                <p class="text-[11px] text-emerald-600 font-semibold mt-1" x-text="'Foto baru siap diunggah: ' + fileInfo"></p>
-                            </template>
-                            <template x-if="fileError">
-                                <p class="text-xs text-rose-600 font-semibold mt-1" x-text="fileError"></p>
-                            </template>
-                            @error('gambar')
-                                <p class="text-xs text-rose-600 font-semibold mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
+                @error('gambar') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <!-- Action Buttons -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('obats.index') }}" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold text-xs transition">
-                    Batalkan
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                <a href="{{ route('obats.index') }}"
+                   class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                    Batal
                 </a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-md shadow-amber-600/30 transition flex items-center gap-2">
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Simpan Perubahan</span>
+                <button type="submit"
+                        class="px-5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors">
+                    Simpan Perubahan
                 </button>
             </div>
         </form>
     </div>
-
 </div>
 @endsection

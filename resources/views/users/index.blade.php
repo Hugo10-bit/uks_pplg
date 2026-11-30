@@ -67,7 +67,6 @@
                         <th class="py-3 px-4">Nama Pengguna</th>
                         <th class="py-3 px-4">Email Login</th>
                         <th class="py-3 px-4">Role Akses</th>
-                        <th class="py-3 px-4 text-center">Kunjungan Dicatat</th>
                         <th class="py-3 px-4">Terdaftar</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -97,9 +96,6 @@
                                     <span>Petugas UKS</span>
                                 </span>
                             @endif
-                        </td>
-                        <td class="py-3.5 px-4 text-center whitespace-nowrap font-bold text-slate-700">
-                            {{ $u->kunjungans_count }}x
                         </td>
                         <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">
                             {{ $u->created_at->format('d/m/Y') }}
